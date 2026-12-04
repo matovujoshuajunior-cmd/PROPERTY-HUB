@@ -1,35 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { viteSSG } from 'vite-plugin-ssg-spa';
+import { vitePages } from '@kingironman2011/vite-pages';
 
 export default defineConfig({
   plugins: [
     react(),
-    viteSSG({
-      siteUrl: 'https://propertyhub.dpdns.org',
-      generateSitemap: true,
-      generateRobotsTxt: true,
-      excludePatterns: ['/admin', '/dashboard', '/auth'],
-      routes: [
-        '/',
-        '/guides',
-        '/about',
-        '/contact',
-        '/privacy',
-        '/terms',
-      ],
-      debug: true,
-    }),
+    vitePages(), // generates index.html for each route → no 404 on refresh
   ],
+  base: '/', // root domain (propertyhub.dpdns.org). Use '/repo-name/' only for github.io subpath.
   build: {
     outDir: 'dist',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          supabase: ['@supabase/supabase-js'],
-        },
-      },
-    },
   },
 });
