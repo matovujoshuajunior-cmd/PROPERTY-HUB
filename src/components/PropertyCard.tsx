@@ -6,7 +6,8 @@ export function PropertyCard({ property }: { property: Property }) {
   const broker = property.broker ?? null;
   const isVerified = property.verification_status === 'approved';
   const trusted = isTrustedBroker(broker);
-  const typeLabel = property.property_type === 'rental' ? 'for Rent'
+  const typeLabel =
+    property.property_type === 'rental' ? 'for Rent'
     : property.property_type === 'guesthouse' ? 'Guesthouse'
     : 'for Sale';
   const altText = `${property.title} ${typeLabel} in ${property.address} — ${formatPrice(property.price_amount)} on Property Hub`;
@@ -33,20 +34,28 @@ export function PropertyCard({ property }: { property: Property }) {
           {property.property_type}
         </span>
       </div>
+
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-slate-800 text-base line-clamp-1">{property.title}</h3>
+          <h3 className="font-semibold text-slate-800 text-base line-clamp-1">
+            {property.title}
+          </h3>
           {trusted && (
             <span className="bg-amber-500 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
               <i className="fas fa-star" /> Trusted
             </span>
           )}
         </div>
-        <p className="text-indigo-700 font-bold text-sm mt-1">{formatPrice(property.price_amount)}</p>
+
+        <p className="text-indigo-700 font-bold text-sm mt-1">
+          {formatPrice(property.price_amount)}
+        </p>
+
         <p className="text-slate-500 text-xs mt-1">
           <i className="fas fa-map-pin mr-1" /> {property.address}
         </p>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+
+        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           {broker ? (
             <Link
               to={`/broker/${broker.id}`}
@@ -57,5 +66,14 @@ export function PropertyCard({ property }: { property: Property }) {
           ) : (
             <span className="text-xs text-slate-500">Verified Property Partner</span>
           )}
+
           {isVerified && (
-            <span className="text-xs text-emerald-600 font-medium
+            <span className="text-xs text-emerald-600 font-medium">
+              <i className="fas fa-shield-alt mr-1" /> Verified
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
