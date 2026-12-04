@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
@@ -29,15 +29,16 @@ jobs:
 
       - run: npm run build
 
-      # Verify dist/index.html exists before uploading
       - name: Verify build output
         run: |
           if [ ! -f dist/index.html ]; then
-            echo "ERROR: dist/index.html not found. Build failed."
+            echo "ERROR: dist/index.html missing"
             exit 1
           fi
-          echo "Build output:"
-          ls -la dist/
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
