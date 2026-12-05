@@ -26,8 +26,7 @@ jobs:
           cache: 'npm' # Speeds up npm ci/install
      
       # Use npm ci for reliable CI builds (requires package-lock.json)
-      - run: npm ci 
-
+   
       - run: npm run build
 
       - name: Verify build output
