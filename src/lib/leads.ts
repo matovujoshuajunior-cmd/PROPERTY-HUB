@@ -24,6 +24,20 @@ export async function getWalletBalance(userId: string): Promise<number> {
   if (error) return 0;
   return data?.wallet_balance || 0;
 }
+export async function checkAndExpireOldLeads() {
+  const now = new Date();
+  const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+  const { error } = await supabase
+    .from('lead_requests')
+    .update({ status: 'expired' })
+    .eq('status', 'pending')
+    .lt('created_at', twentyFourHoursAgo.toISOString());
+
+  if (error) {
+    console.error('Failed to expire old leads:', error);
+  }
+}
 
 export async function submitLeadRequest(data: {
   property_id: string;
