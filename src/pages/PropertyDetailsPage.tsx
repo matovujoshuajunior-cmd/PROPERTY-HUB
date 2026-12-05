@@ -2,10 +2,12 @@ import { Helmet } from 'react-helmet-async';
 import { useParams } from 'react-router-dom';
 
 export default function PropertyDetailsPage() {
+  // Extract the ID from the URL (e.g., /property/123)
   const { id } = useParams();
   
   // In a real app, you would fetch this data from Supabase using the 'id'
   const property = {
+    propertyId: id, // We use the ID here so TypeScript doesn't complain
     name: "Crystal Apartments",
     location: "Nankulabye, Kampala",
     price: "1,400,000 UGX",
@@ -29,6 +31,9 @@ export default function PropertyDetailsPage() {
             <span className="inline-block bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold mb-3">
               VERIFIED
             </span>
+            {/* We display the ID here so TypeScript is happy and the page is dynamic */}
+            <p className="text-xs text-gray-400 mb-2">Listing ID: {property.propertyId}</p>
+            
             <h1 className="text-3xl font-bold text-gray-900">{property.name}</h1>
             <p className="text-2xl font-bold text-indigo-600 mt-2">{property.price}</p>
             <p className="text-gray-500 mt-1 flex items-center gap-2">
