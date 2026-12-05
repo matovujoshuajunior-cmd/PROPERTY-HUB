@@ -3,9 +3,22 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import PropertyCard from '../components/PropertyCard';
 import { fetchProperties, type SafeProperty } from '../lib/properties';
+import { useRealtimeProperties } from '../hooks/useRealtimeProperties';
 
 export default function HomePage() {
   const [items, setItems] = useState<SafeProperty[]>([]);
+  
+  const refreshData = useCallback(() => {
+    fetchProperties(12).then(({ data }) => setItems(data));
+  }, []);
+
+  useRealtimeProperties(refreshData);
+
+  useEffect(() => {
+    refreshData();
+  }, [refreshData]);
+
+ 
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
 
