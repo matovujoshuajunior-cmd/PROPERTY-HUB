@@ -9,21 +9,20 @@ export function formatUGX(value: unknown): string {
 }
 
 export function typeLabel(t?: string): string {
-  if (t === 'rental') return 'Rentals';
-  if (t === 'guesthouse') return 'Guesthouses';
+  if (t === 'rental') return 'For Rent';
+  if (t === 'guesthouse') return 'Guesthouse';
   if (t === 'land') return 'Land';
-  return 'Properties';
+  return 'For Sale';
 }
 
 export function normalizeProperty(raw: any) {
   const media = Array.isArray(raw?.media_urls) ? raw.media_urls.filter(Boolean) : [];
-  const broker = raw?.broker ?? raw?.brokers ?? null;
+  const broker = raw?.broker ?? null;
   
   return {
     ...raw,
     id: String(raw?.id ?? Math.random().toString(36).slice(2)),
     title: raw?.title || 'Untitled property',
-    // EXPLICITLY USING 'address' AS CONFIRMED
     address: raw?.address || raw?.location || 'Uganda',
     description: raw?.description || '',
     price_amount: Number(raw?.price_amount ?? raw?.price ?? 0) || 0,
@@ -37,6 +36,9 @@ export function normalizeProperty(raw: any) {
       business_name: broker.business_name || broker.name || 'Property Partner',
       phone: broker.phone || broker.contact_phone || '',
       is_trusted: Boolean(broker.is_trusted ?? broker.trusted ?? false),
+      average_rating: broker.average_rating ?? 0,
+      review_count: broker.review_count ?? 0,
+      lead_score: broker.lead_score ?? 0,
     } : null,
   };
 }
@@ -45,12 +47,16 @@ export type SafeProperty = ReturnType<typeof normalizeProperty>;
 
 export async function fetchProperties(limit = 60): Promise<{ data: SafeProperty[]; error: string | null }> {
   try {
-    const joined = await supabase.from('properties').select('*, broker:brokers(id, business_name, phone, is_trusted)').limit(limit);
-    if (!joined.error && joined.data) return { data: joined.data.map(normalizeProperty), error: null };
-    
-    const plain = await supabase.from('properties').select('*').limit(limit);
-    if (plain.error) return { data: [], error: plain.error.message };
-    return { data: (plain.data || []).map(normalizeProperty), error: null };
+    // FIXED: Changed 'brokers' to 'profiles' to match your database schema
+    const { data, error } = await supabase
+      .from('properties')
+      .select('*, broker:profiles(*)')
+      .eq('is_paused', false)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) return { data: [], error: error.message };
+    return { data: (data || []).map(normalizeProperty), error: null };
   } catch (e: any) {
     return { data: [], error: e?.message || 'Could not reach the database.' };
   }
@@ -58,12 +64,14 @@ export async function fetchProperties(limit = 60): Promise<{ data: SafeProperty[
 
 export async function fetchPropertyById(id: string): Promise<{ data: SafeProperty | null; error: string | null }> {
   try {
-    const joined = await supabase.from('properties').select('*, broker:brokers(id, business_name, phone, is_trusted)').eq('id', id).maybeSingle();
-    if (!joined.error && joined.data) return { data: normalizeProperty(joined.data), error: null };
-    
-    const plain = await supabase.from('properties').select('*').eq('id', id).maybeSingle();
-    if (plain.error) return { data: null, error: plain.error.message };
-    return { data: plain.data ? normalizeProperty(plain.data) : null, error: null };
+    const { data, error } = await supabase
+      .from('properties')
+      .select('*, broker:profiles(*)')
+      .eq('id', id)
+      .single();
+
+    if (error) return { data: null, error: error.message };
+    return { data: data ? normalizeProperty(data) : null, error: null };
   } catch (e: any) {
     return { data: null, error: e?.message || 'Could not load this listing.' };
   }
