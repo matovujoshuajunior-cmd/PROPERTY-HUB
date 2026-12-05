@@ -2,9 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background: #f8fafc;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+@layer base {
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 }
 
-@property-card:hover { transform: translateY(-6px); }
+@layer components {
+  .property-card { @apply transition-transform duration-200 ease-out shadow-sm; }
+  .property-card:hover { @apply -translate-y-1.5 shadow-xl; }
+  
+  .hero-gradient { background: linear-gradient(135deg, rgba(15,23,42,0.6) 0%, rgba(30,58,95,0.35) 100%); }
+  
+  .filter-pill { @apply px-5 py-2 rounded-full text-sm transition-all duration-150 cursor-pointer select-none border; }
+  .filter-pill.active { @apply bg-slate-900 text-white border-slate-900; }
+  .filter-pill:not(.active) { @apply bg-white text-slate-700 border-slate-200 hover:bg-slate-100; }
+
+  .badge-verified { @apply bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1; }
+  .badge-trusted { @apply bg-amber-400 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 border border-amber-600; }
+}
