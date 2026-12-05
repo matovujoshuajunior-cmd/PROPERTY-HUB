@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { submitLead } from '../lib/api';
+import { supabase } from '../lib/supabase';
 
 interface QuizModalProps {
   isOpen: boolean;
@@ -27,24 +27,21 @@ export default function QuizModal({ isOpen, onClose, propertyId, propertyTitle, 
     e.preventDefault();
     setSubmitting(true);
     try {
-      const leadQuality = calculateLeadQuality();
-      const score = Number(formData.q1) + Number(formData.q2) + Number(formData.q3) + Number(formData.q4);
+      const leadType = calculateLeadQuality();
+      const totalScore = Number(formData.q1) + Number(formData.q2) + Number(formData.q3) + Number(formData.q4);
       
-      await submitLead({
+      const { error } = await supabase.from('lead_requests').insert({
         property_id: propertyId,
-        property_title: propertyTitle,
         broker_id: brokerId,
-        client_name: formData.name,
-        client_email: formData.email,
-        client_whatsapp: formData.whatsapp,
-        q1_move_in: formData.q1,
-        q2_budget: formData.q2,
-        q3_view_ready: formData.q3,
-        q4_seriousness: formData.q4,
-        lead_quality: leadQuality,
-        lead_score: score,
-        status: 'new'
+        visitor_name: formData.name,
+        visitor_email: formData.email,
+        visitor_whatsapp: formData.whatsapp,
+        lead_type: leadType,
+        total_score: totalScore,
+        status: 'pending'
       });
+
+      if (error) throw error;
       
       alert('Request submitted successfully! The broker will contact you soon.');
       onClose();
