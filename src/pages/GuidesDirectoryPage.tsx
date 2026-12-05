@@ -1,47 +1,44 @@
-import { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { SEO } from '../components/SEO';
-import { fetchGuides, Guide } from '../lib/api';
 
-export default function GuidesDirectoryPage() {
-  const [guides, setGuides] = useState<Guide[]>([]);
-  const [loading, setLoading] = useState(true);
+const guides = [
+  {
+    id: 'first-time-buyer',
+    title: 'First-Time Buyer\'s Guide in Uganda',
+    excerpt: 'Everything you need to know about land titles, due diligence, and avoiding scams before purchasing property.',
+  },
+  {
+    id: 'renting-checklist',
+    title: 'The Ultimate Renting Checklist',
+    excerpt: 'What to inspect, questions to ask your landlord, and understanding tenancy agreements in Uganda.',
+  }
+];
 
-  useEffect(() => {
-    fetchGuides()
-      .then(setGuides)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
+export default function GuidesPage() {
   return (
     <>
-      <SEO
-        title="Uganda Property Guides | Property Hub"
-        description="Neighborhood rental guides for Kampala, Wakiso, Entebbe and beyond — single rooms near Makerere, hostels near Mulago, apartments in Naalya and more."
-        canonical="https://propertyhub.dpdns.org/guides"
-      />
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-2">Property Guides</h1>
-        <p className="text-slate-600 mb-6">
-          Neighborhood guides to help you find a place in Uganda&apos;s most searched areas.
-        </p>
-        {loading ? (
-          <p className="text-slate-500">Loading guides…</p>
-        ) : guides.length === 0 ? (
-          <p className="text-slate-500">No guides published yet.</p>
-        ) : (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {guides.map((g) => (
-              <li key={g.id} className="bg-white border border-slate-200 rounded-xl p-4 hover:shadow-md transition">
-                <Link to={`/guides/${g.slug}`} className="block">
-                  <h2 className="font-semibold text-slate-800">{g.title}</h2>
-                  <p className="text-slate-500 text-sm mt-1">{g.meta_description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      <Helmet>
+        <title>Real Estate Guides | Property Hub Uganda</title>
+        <meta name="description" content="Expert guides on renting, buying, and investing in Ugandan real estate safely." />
+      </Helmet>
+
+      <div className="max-w-4xl mx-auto py-12 px-4">
+        <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Real Estate Guides</h1>
+        <p className="text-gray-600 mb-8 text-lg">Educational resources to help you make smart property decisions.</p>
+        
+        <div className="space-y-6">
+          {guides.map((guide) => (
+            <Link 
+              key={guide.id} 
+              to={`/guides/${guide.id}`}
+              className="block p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-indigo-200 transition-all"
+            >
+              <h2 className="text-xl font-semibold text-indigo-600">{guide.title}</h2>
+              <p className="text-gray-600 mt-2">{guide.excerpt}</p>
+              <span className="inline-block text-indigo-600 font-medium mt-4 text-sm">Read more →</span>
+            </Link>
+          ))}
+        </div>
       </div>
     </>
   );
