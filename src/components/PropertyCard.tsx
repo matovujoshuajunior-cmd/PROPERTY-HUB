@@ -1,62 +1,71 @@
 import { Link } from 'react-router-dom';
-import { FALLBACK_IMAGE, formatUGX, typeLabel, type SafeProperty } from '../lib/properties';
+import { formatPrice, isTrustedBroker, type Property } from '../lib/api';
 
-export default function PropertyCard({ property }: { property: any }) {
-  const p = property as SafeProperty;
-  const alt = `${p.title} — ${typeLabel(p.property_type)} in ${p.address}, ${formatUGX(p.price_amount)}`;
+export default function PropertyCard({ property }: { property: Property }) {
+  const img = property.media_urls?.[0] || '/og-cover.jpg';
+  const typeLabel = property.property_type === 'rental' ? 'For Rent' : property.property_type === 'guesthouse' ? 'Guesthouse' : 'For Sale';
+  const altText = `${property.title} ${typeLabel} in ${property.address} — ${formatPrice(property.price_amount)} on Property Hub`;
 
   return (
-    <article className="property-card bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col">
-      <Link to={`/property/${p.id}`} className="relative block aspect-[4/3] bg-slate-100 overflow-hidden">
-        <img 
-          src={p.image} 
-          alt={alt} 
-          loading="lazy" 
+    <article className="property-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col transition hover:-translate-y-1 hover:shadow-lg">
+      <Link to={`/property/${property.id}`} className="relative block aspect-[4/3] bg-slate-200 overflow-hidden">
+        <img
+          src={img}
+          alt={altText}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
-          onError={(e) => { 
-            if (e.currentTarget.src !== FALLBACK_IMAGE) {
-              e.currentTarget.src = FALLBACK_IMAGE; 
-            } 
-          }} 
+          onError={(e) => { (e.target as HTMLImageElement).src = '/og-cover.jpg'; }}
         />
-        {p.isVerified && (
-          <span className="absolute top-3 right-3 badge-verified">
-            <i className="fas fa-check-circle"></i> VERIFIED
+        {property.verification_status === 'approved' && (
+          <span className="absolute top-3 right-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-full">
+            <i className="fas fa-check-circle mr-1" /> VERIFIED
           </span>
         )}
-        <span className="absolute bottom-3 left-3 bg-black/65 text-white text-xs font-semibold px-3 py-1 rounded-full">
-          {typeLabel(p.property_type)}
+        <span className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-3 py-1 rounded-full capitalize">
+          {property.property_type}
         </span>
       </Link>
 
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-slate-800 text-base line-clamp-1">
-            <Link to={`/property/${p.id}`} className="hover:text-indigo-700">{p.title}</Link>
+            <Link to={`/property/${property.id}`} className="hover:text-indigo-700">
+              {property.title}
+            </Link>
           </h3>
-          {p.broker?.is_trusted && (
-            <span className="badge-trusted">
-              <i className="fas fa-star"></i> Trusted
+          {property.broker && isTrustedBroker(property.broker) && (
+            <span className="bg-amber-500 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+              <i className="fas fa-star" /> Trusted
             </span>
           )}
         </div>
 
-        <p className="text-indigo-700 font-bold text-lg mt-1">{formatUGX(p.price_amount)}</p>
-        <p className="text-slate-500 text-xs mt-1 line-clamp-1">
-          <i className="fas fa-map-pin mr-1"></i>{p.address}
+        <p className="text-indigo-700 font-bold text-sm mt-1">
+          {formatPrice(property.price_amount)}
         </p>
 
-        <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          {p.broker ? (
-            <Link to={`/broker/${p.broker.id}`} className="text-xs font-medium text-indigo-600 hover:underline line-clamp-1">
-              <i className="fas fa-user-circle mr-1"></i>{p.broker.business_name}
+        <p className="text-slate-500 text-xs mt-1">
+          <i className="fas fa-map-pin mr-1" /> {property.address}
+        </p>
+
+        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          {property.broker ? (
+            <Link
+              to={`/broker/${property.broker.id}`}
+              className="text-xs font-medium text-indigo-600 hover:underline"
+            >
+              <i className="fas fa-user-circle mr-1" /> {property.broker.business_name}
             </Link>
           ) : (
-            <span className="text-xs text-slate-400">Property Partner</span>
+            <span className="text-xs text-slate-500">Verified Property Partner</span>
           )}
-          <Link to={`/property/${p.id}`} className="text-xs font-semibold text-slate-900 hover:text-indigo-700 shrink-0">
-            Details <i className="fas fa-arrow-right ml-1"></i>
-          </Link>
+
+          {property.verification_status === 'approved' && (
+            <span className="text-xs text-emerald-600 font-medium">
+              <i className="fas fa-shield-alt mr-1" /> Verified
+            </span>
+          )}
         </div>
       </div>
     </article>
