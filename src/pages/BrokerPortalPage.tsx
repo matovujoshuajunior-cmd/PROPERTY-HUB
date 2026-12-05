@@ -46,7 +46,6 @@ export default function BrokerPortalPage() {
           <button onClick={() => supabase.auth.signOut()} className="text-sm text-red-500 font-medium">Sign Out</button>
         </div>
         
-        {/* Dashboard Toolbar */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2">
             <i className="fas fa-wallet"></i> Wallet: <span className="text-emerald-400">0</span> UGX
@@ -60,7 +59,7 @@ export default function BrokerPortalPage() {
           <i className="fas fa-house-circle-check text-4xl text-slate-300 mb-4"></i>
           <h3 className="font-semibold text-slate-800">Welcome to your dashboard</h3>
           <p className="text-slate-500 text-sm mt-2">Your properties will appear here. Use the "Add Property" button to list your first space.</p>
-       3>
+        </div>
       </div>
     );
   }
