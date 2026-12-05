@@ -23,9 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
+          # NOTE: 'cache: npm' has been removed so it doesn't look for a lock file
      
-      # CHANGED: Use 'npm install' instead of 'npm ci' to prevent lock file errors
       - run: npm install
 
       - run: npm run build
