@@ -1,16 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice">
   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="45%" stop-color="#4f46e5"/>
+      <stop offset="75%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
     <linearGradient id="building" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#334155"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
     </linearGradient>
     <linearGradient id="windowGlow" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#fde68a"/>
       <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#f97316" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Buildings -->
+  <!-- Sky -->
+  <rect width="1400" height="800" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <circle cx="1050" cy="420" r="180" fill="url(#sunGlow)"/>
+  <circle cx="1050" cy="420" r="70" fill="#fef3c7"/>
+
+  <!-- Distant hills -->
+  <path d="M0,560 Q200,510 380,540 T720,530 T1050,555 T1400,530 L1400,800 L0,800 Z" fill="#312e81" opacity="0.4"/>
+  <path d="M0,620 Q250,580 460,600 T860,590 T1230,610 T1400,600 L1400,800 L0,800 Z" fill="#3730a3" opacity="0.3"/>
+
+  <!-- Buildings back row -->
   <g fill="url(#building)">
     <rect x="80"   y="380" width="90"  height="420"/>
     <rect x="190"  y="300" width="110" height="500"/>
@@ -62,5 +84,23 @@
     <rect x="1095" y="410" width="18" height="26" rx="2"/>
     <rect x="1130" y="410" width="18" height="26" rx="2"/>
     <rect x="1165" y="410" width="18" height="26" rx="2"/>
+  </g>
+
+  <!-- Ground -->
+  <rect y="770" width="1400" height="30" fill="#0f172a"/>
+
+  <!-- Foreground palms -->
+  <g fill="#052e16">
+    <path d="M100,800 Q105,700 95,640 Q85,680 40,650 Q80,700 90,800 Z"/>
+    <path d="M95,640 Q60,600 30,610 Q70,620 95,660 Z"/>
+    <path d="M95,640 Q125,590 165,595 Q120,615 100,660 Z"/>
+    <path d="M95,640 Q50,640 20,680 Q65,660 95,660 Z"/>
+    <path d="M95,640 Q140,650 170,690 Q130,665 95,655 Z"/>
+
+    <path d="M1310,800 Q1315,730 1305,690 Q1295,720 1250,700 Q1290,735 1300,800 Z"/>
+    <path d="M1305,690 Q1270,660 1240,670 Q1280,680 1305,705 Z"/>
+    <path d="M1305,690 Q1340,650 1375,665 Q1335,680 1310,710 Z"/>
+    <path d="M1305,690 Q1270,700 1250,730 Q1285,715 1305,705 Z"/>
+    <path d="M1305,690 Q1345,700 1370,740 Q1330,715 1305,705 Z"/>
   </g>
 </svg>
