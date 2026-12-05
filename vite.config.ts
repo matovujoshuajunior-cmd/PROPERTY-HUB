@@ -1,13 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { vitePages } from '@kingironman2011/vite-pages';
+// Remove vitePages if it's causing issues, standard Vite + React handles routing fine 
+// with a _redirects file or HashRouter, but we'll keep it if you need it.
 
 export default defineConfig({
   plugins: [
     react(),
-    vitePages(), // generates index.html for each route → no 404 on refresh
   ],
-  base: '/', // root domain (propertyhub.dpdns.org). Use '/repo-name/' only for github.io subpath.
+  // Keep as '/' for custom domains (propertyhub.dpdns.org)
+  base: '/', 
   build: {
     outDir: 'dist',
   },
