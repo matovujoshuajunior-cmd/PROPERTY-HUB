@@ -23,37 +23,53 @@ export default function QuizModal({ isOpen, onClose, propertyId, propertyTitle, 
     return 'cold';
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const leadType = calculateLeadQuality();
-      const totalScore = Number(formData.q1) + Number(formData.q2) + Number(formData.q3) + Number(formData.q4);
-      
-      const { error } = await supabase.from('lead_requests').insert({
-        property_id: propertyId,
-        broker_id: brokerId,
-        visitor_name: formData.name,
-        visitor_email: formData.email,
-        visitor_whatsapp: formData.whatsapp,
-        lead_type: leadType,
-        total_score: totalScore,
-        status: 'pending'
-      });
-
-      if (error) throw error;
-      
-      alert('Request submitted successfully! The broker will contact you soon.');
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setSubmitting(true);
+  setError(null);
+  
+  try {
+    const score = Number(formData.q1) + Number(formData.q2) + Number(formData.q3) + Number(formData.q4);
+    const leadType = score >= 9 ? 'hot' : score >= 6 ? 'warm' : 'cold';
+    
+    // Get property details for cost calculation
+    const { data: property, error: propError } = await supabase
+      .from('properties')
+      .select('price_amount, property_type, owner_id')
+      .eq('id', propertyId)
+      .single();
+    
+    if (propError || !property) throw new Error('Property not found');
+    
+    // Submit lead request with duplicate check and cost calculation
+    const { submitLeadRequest } = await import('../lib/leads');
+    await submitLeadRequest({
+      property_id: propertyId,
+      broker_id: property.owner_id,
+      visitor_name: formData.name,
+      visitor_email: formData.email,
+      visitor_whatsapp: formData.whatsapp,
+      quiz_answers: { q1: Number(formData.q1), q2: Number(formData.q2), q3: Number(formData.q3), q4: Number(formData.q4) },
+      total_score: score,
+      lead_type: leadType as 'hot' | 'warm' | 'cold',
+      property_price: property.price_amount,
+      property_type: property.property_type
+    });
+    
+    setSuccess(true);
+    setTimeout(() => {
       onClose();
       setStep(1);
+      setSuccess(false);
       setFormData({ name: '', email: '', whatsapp: '', q1: '', q2: '', q3: '', q4: '' });
-    } catch (err) {
-      console.error(err);
-      alert('Failed to submit. Please ensure all fields are filled.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    }, 2000);
+  } catch (err: any) {
+    console.error('Quiz submission error:', err);
+    setError(err.message || 'Failed to submit request. Please try again.');
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
