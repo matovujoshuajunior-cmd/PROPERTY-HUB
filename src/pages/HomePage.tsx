@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react'; // ← Added useCallback
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import PropertyCard from '../components/PropertyCard';
@@ -7,9 +7,14 @@ import { useRealtimeProperties } from '../hooks/useRealtimeProperties';
 
 export default function HomePage() {
   const [items, setItems] = useState<SafeProperty[]>([]);
-  
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
   const refreshData = useCallback(() => {
-    fetchProperties(12).then(({ data }) => setItems(data));
+    fetchProperties(12).then(({ data }) => {
+      setItems(data);
+      setLoading(false);
+    });
   }, []);
 
   useRealtimeProperties(refreshData);
@@ -17,17 +22,6 @@ export default function HomePage() {
   useEffect(() => {
     refreshData();
   }, [refreshData]);
-
- 
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
-
-  useEffect(() => {
-    fetchProperties(12).then(({ data }) => { 
-      setItems(data); 
-      setLoading(false); 
-    });
-  }, []);
 
   const filtered = filter === 'all' ? items : items.filter(p => p.property_type === filter);
 
