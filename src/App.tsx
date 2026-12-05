@@ -1,18 +1,21 @@
 import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
-import GuidesPage from './pages/GuidesPage';
+import PropertiesPage from './pages/PropertiesPage';
 import PropertyDetailsPage from './pages/PropertyDetailsPage';
+import GuidesPage from './pages/GuidesPage';
+import BrokerPortalPage from './pages/BrokerPortalPage';
 
-function App() {
+export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      <Routes>
+    <Routes>
+      <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/guides" element={<GuidesPage />} />
+        <Route path="/properties" element={<PropertiesPage />} />
         <Route path="/property/:id" element={<PropertyDetailsPage />} />
-      </Routes>
-    </div>
+        <Route path="/guides" element={<GuidesPage />} />
+        <Route path="/broker" element={<BrokerPortalPage />} />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
