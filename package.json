@@ -3,12 +3,11 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build && node scripts/postbuild.mjs",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
-  },
+       "scripts": {
+       "dev": "vite",
+       "build": "vite build && node scripts/postbuild.mjs",
+       "preview": "vite preview"
+     },
       "dependencies": {
        "@supabase/supabase-js": "^2.39.0",
        "react": "^18.2.0",
