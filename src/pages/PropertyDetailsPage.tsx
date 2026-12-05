@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import { fetchPropertyById, formatPrice, type Property } from '../lib/api';
 import QuizModal from '../components/QuizModal';
+import BrokerReviews from '../components/BrokerReviews';
 
 export default function PropertyDetailsPage() {
   const { id = '' } = useParams();
@@ -86,6 +87,11 @@ export default function PropertyDetailsPage() {
           </aside>
         </div>
       </div>
+      {p.broker && (
+  <div className="bg-white rounded-2xl border border-slate-200 p-6">
+    <BrokerReviews brokerId={p.broker.id} />
+  </div>
+)}
 
       {p.broker && (
         <QuizModal 
