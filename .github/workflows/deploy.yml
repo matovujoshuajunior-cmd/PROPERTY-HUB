@@ -23,12 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm' # Speeds up npm ci/install
      
-      - run: npm install
+      # Use npm ci for reliable CI builds (requires package-lock.json)
+      - run: npm ci 
 
       - run: npm run build
 
       - name: Verify build output
+        # Change 'dist' to 'build' or 'out' if your framework requires it
         run: |
           if [ ! -f dist/index.html ]; then
             echo "ERROR: dist/index.html missing. Build failed."
@@ -39,7 +42,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist # Change to 'build' or 'out' if needed
 
   deploy:
     needs: build
