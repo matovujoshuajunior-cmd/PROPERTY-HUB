@@ -1,94 +1,62 @@
-import { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
-export function Layout({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
+export default function Layout() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
 
-  async function handleSignOut() {
-    await signOut();
-    navigate('/');
-  }
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-2 rounded-lg text-sm font-medium transition ${isActive ? 'text-indigo-700 bg-indigo-50' : 'text-slate-600 hover:text-indigo-700 hover:bg-slate-50'}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col">
       <header className="bg-white/90 border-b border-slate-200 sticky top-0 z-50 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 no-underline">
-            <span className="text-2xl font-bold text-slate-800">
-              🏠 Property<span className="text-indigo-600">Hub</span>
-            </span>
+            <span className="text-2xl font-bold text-slate-800">🏠 Property<span className="text-indigo-600">Hub</span></span>
           </Link>
-          <nav className="flex items-center gap-3">
-            <Link to="/guides" className="text-sm text-slate-600 hover:text-slate-900 hidden sm:inline">
-              Guides
+          <div className="flex items-center gap-3">
+            <Link to="/broker" className="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
+              <i className="fas fa-user-tie mr-2"></i>Broker Portal
             </Link>
-            <Link to="/about" className="text-sm text-slate-600 hover:text-slate-900 hidden sm:inline">
-              About
-            </Link>
-            {user ? (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700"
-                >
-                  <i className="fas fa-gauge mr-1.5" /> Dashboard
-                </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="text-sm text-slate-500 hover:text-red-600"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/auth"
-                className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700"
-              >
-                <i className="fas fa-user-tie mr-1.5" /> Broker Portal
-              </Link>
-            )}
-          </nav>
+          </div>
         </div>
+        <nav className="max-w-7xl mx-auto px-4 pb-2 hidden md:flex gap-1">
+          <NavLink to="/" className={linkClass} end>Home</NavLink>
+          <NavLink to="/properties" className={linkClass}>Properties</NavLink>
+          <NavLink to="/guides" className={linkClass}>Guides</NavLink>
+        </nav>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1"><Outlet /></main>
 
       <footer className="bg-slate-900 text-slate-300 mt-12">
         <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
           <div>
             <h4 className="text-white font-bold text-lg mb-3">🏠 Property Hub Uganda</h4>
-            <p className="text-slate-400">
-              Connecting property seekers with verified brokers across Uganda. Find cheap houses for rent
-              in Kampala, apartments in Naalya, guesthouses in Entebbe, and titled land for sale in Wakiso.
-            </p>
+            <p className="text-slate-400">Connecting property seekers with verified brokers across Uganda. Find cheap houses for rent in Kampala, apartments in Naalya, guesthouses in Entebbe, and titled land for sale in Wakiso.</p>
           </div>
           <div>
-            <h4 className="text-white font-bold mb-3">Guides</h4>
+            <h4 className="text-white font-bold mb-3">Featured Guides</h4>
             <ul className="space-y-1 text-slate-400">
-              <li><Link to="/guides/single-rooms-near-makerere" className="hover:text-indigo-300">Single rooms near Makerere</Link></li>
-              <li><Link to="/guides/hostels-near-mulago" className="hover:text-indigo-300">Hostels near Mulago Hospital</Link></li>
-              <li><Link to="/guides/cheap-rooms-kikoni" className="hover:text-indigo-300">Cheap rooms in Kikoni</Link></li>
-              <li><Link to="/guides/rooms-wandegeya" className="hover:text-indigo-300">Rooms in Wandegeya</Link></li>
-              <li><Link to="/guides/student-hostels-katanga" className="hover:text-indigo-300">Student hostels in Katanga</Link></li>
+              <li><Link to="/guides" className="hover:text-indigo-300">Single rooms near Makerere</Link></li>
+              <li><Link to="/guides" className="hover:text-indigo-300">Hostels near Mulago Hospital</Link></li>
+              <li><Link to="/guides" className="hover:text-indigo-300">Cheap rooms in Kikoni</Link></li>
+              <li><Link to="/guides" className="hover:text-indigo-300">Guesthouses near Entebbe Airport</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="text-white font-bold mb-3">Areas We Cover</h4>
-            <p className="text-slate-400">
-              Kampala · Wakiso · Entebbe · Mukono · Kira · Naalya · Ntinda · Kololo · Naguru · Muyenga · Bukoto · Jinja
-            </p>
+            <p className="text-slate-400">Kampala · Wakiso · Entebbe · Mukono · Kira · Naalya · Ntinda · Kololo · Naguru · Muyenga · Bukoto · Jinja</p>
           </div>
         </div>
         <div className="border-t border-slate-800 text-center py-4 text-xs text-slate-500">
-          © 2026 Property Hub Uganda ·{' '}
-          <Link to="/about" className="hover:text-indigo-300">About</Link> ·{' '}
-          <Link to="/contact" className="hover:text-indigo-300">Contact</Link> ·{' '}
-          <Link to="/privacy" className="hover:text-indigo-300">Privacy</Link> ·{' '}
-          <Link to="/terms" className="hover:text-indigo-300">Terms</Link>
+          © {new Date().getFullYear()} Property Hub Uganda · All rights reserved.
         </div>
+        {/* Floating Chat Bubble (from your HTML) */}
+        <a href="https://wa.me/256700000000" target="_blank" rel="noreferrer" className="fixed bottom-6 left-6 z-50 bg-indigo-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg hover:scale-110 transition">
+          <i className="fab fa-whatsapp"></i>
+        </a>
       </footer>
     </div>
   );
