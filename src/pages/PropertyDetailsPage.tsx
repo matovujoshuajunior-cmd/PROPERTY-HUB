@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import { fetchPropertyById, formatUGX, typeLabel, FALLBACK_IMAGE, type SafeProperty } from '../lib/properties';
+import QuizModal from '../components/QuizModal';
 
 export default function PropertyDetailsPage() {
   const { id = '' } = useParams();
   const [p, setP] = useState<SafeProperty | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   useEffect(() => {
     fetchPropertyById(id).then(({ data }) => { setP(data); setLoading(false); });
@@ -14,8 +16,6 @@ export default function PropertyDetailsPage() {
 
   if (loading) return <div className="max-w-5xl mx-auto px-4 py-12"><div className="h-96 rounded-2xl bg-slate-200 animate-pulse" /></div>;
   if (!p) return <div className="max-w-3xl mx-auto px-4 py-20 text-center"><h1 className="text-2xl font-bold">Listing not found</h1><Link to="/properties" className="text-indigo-600 mt-4 inline-block">Browse properties</Link></div>;
-
-  const phone = p.broker?.phone?.replace(/[^\d+]/g, '') || '';
 
   return (
     <>
@@ -52,26 +52,43 @@ export default function PropertyDetailsPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-6">
-              <h2 className="font-semibold text-slate-900">Contact the broker</h2>
+              <h2 className="font-semibold text-slate-900">Interested in this property?</h2>
               {p.broker ? (
                 <>
-                  <Link to={`/broker/${p.broker.id}`} className="mt-3 flex items-center gap-3 group">
+                  <Link to={`/broker/${p.broker.id}`} className="mt-3 flex items-center gap-3 group p-3 rounded-xl hover:bg-slate-50 transition">
                     <span className="w-11 h-11 grid place-items-center rounded-full bg-indigo-50 text-indigo-600"><i className="fas fa-user-tie"></i></span>
-                    <span className="font-medium text-slate-800 group-hover:text-indigo-700">{p.broker.business_name}</span>
-                  </Link>
-                  {phone && (
-                    <div className="mt-5 grid gap-2">
-                      <a href={`tel:${phone}`} className="text-center bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700"><i className="fas fa-phone mr-2"></i>Call broker</a>
-                      <a href={`https://wa.me/${phone.replace('+', '')}`} className="text-center bg-emerald-600 text-white font-semibold py-3 rounded-xl hover:bg-emerald-700"><i className="fab fa-whatsapp mr-2"></i>WhatsApp</a>
+                    <div>
+                      <p className="font-medium text-slate-800 group-hover:text-indigo-700">{p.broker.business_name}</p>
+                      {p.broker.is_trusted && <p className="text-xs text-amber-600 font-semibold"><i className="fas fa-star mr-1"></i>Trusted Broker</p>}
                     </div>
-                  )}
+                  </Link>
+                  
+                  <button 
+                    onClick={() => setIsQuizOpen(true)}
+                    className="mt-4 w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition flex items-center justify-center gap-2"
+                  >
+                    <i className="fas fa-paper-plane"></i> Request Broker Contact
+                  </button>
+                  
+                  <p className="mt-4 text-xs text-slate-400 leading-relaxed text-center">
+                    <i className="fas fa-shield-alt mr-1"></i> Your details are only shared with verified brokers. Never pay before viewing.
+                  </p>
                 </>
               ) : <p className="text-sm text-slate-500 mt-3">Contact details not available.</p>}
-              <p className="mt-5 text-xs text-slate-400 leading-relaxed">Never pay before viewing the property and verifying ownership documents.</p>
             </div>
           </aside>
         </div>
       </div>
+
+      {p.broker && (
+        <QuizModal 
+          isOpen={isQuizOpen} 
+          onClose={() => setIsQuizOpen(false)} 
+          propertyId={p.id}
+          propertyTitle={p.title}
+          brokerId={p.broker.id}
+        />
+      )}
     </>
   );
 }
