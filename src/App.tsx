@@ -1,62 +1,31 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { Layout } from './components/Layout';
+import { Routes, Route } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import GuidesPage from './pages/GuidesPage';
+import PropertyDetailsPage from './pages/PropertyDetailsPage';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
-const GuidesDirectoryPage = lazy(() => import('./pages/GuidesDirectoryPage'));
-const GuideDetailPage = lazy(() => import('./pages/GuideDetailPage'));
-const BrokerProfilePage = lazy(() => import('./pages/BrokerProfilePage'));
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
-const StaticInfoPage = lazy(() => import('./pages/StaticInfoPage'));
+// You can add your other pages here as you create them:
+// import AuthPage from './pages/AuthPage';
+// import DashboardPage from './pages/DashboardPage';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="p-8 text-center">Loading…</div>;
-  if (!user) return <Navigate to="/auth" replace />;
-  return <>{children}</>;
-}
-
-function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loading } = useAuth();
-  if (loading) return <div className="p-8 text-center">Loading…</div>;
-  if (!isAdmin) return <Navigate to="/" replace />;
-  return <>{children}</>;
-}
-
-export default function App() {
+function App() {
   return (
-    <HelmetProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <Layout>
-            <Suspense fallback={<div className="p-8 text-center">Loading…</div>}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/guides" element={<GuidesDirectoryPage />} />
-                <Route path="/guides/:slug" element={<GuideDetailPage />} />
-                <Route path="/broker/:id" element={<BrokerProfilePage />} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-                <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
-                <Route path="/about" element={<StaticInfoPage page="about" />} />
-                <Route path="/contact" element={<StaticInfoPage page="contact" />} />
-                <Route path="/privacy" element={<StaticInfoPage page="privacy" />} />
-                <Route path="/terms" element={<StaticInfoPage page="terms" />} />
-                <Route path="/index.html" element={<Navigate to="/" replace />} />
-                <Route path="/about.html" element={<Navigate to="/about" replace />} />
-                <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
-                <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />
-                <Route path="/terms.html" element={<Navigate to="/terms" replace />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </Layout>
-        </AuthProvider>
-      </BrowserRouter>
-    </HelmetProvider>
+    <div className="min-h-screen bg-gray-50 font-sans">
+      {/* Optional: Add a global Navbar component here */}
+      
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/guides" element={<GuidesPage />} />
+        <Route path="/guides/:id" element={<GuidesPage />} /> {/* Reusing for now, can make a GuideDetailPage later */}
+        <Route path="/property/:id" element={<PropertyDetailsPage />} />
+        
+        {/* Add Auth and Dashboard routes here when ready */}
+        {/* <Route path="/login" element={<AuthPage />} /> */}
+        {/* <Route path="/dashboard" element={<DashboardPage />} /> */}
+      </Routes>
+
+      {/* Optional: Add a global Footer component here */}
+    </div>
   );
 }
+
+export default App;
