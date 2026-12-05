@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import Chatbot from './Chatbot';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -39,10 +40,12 @@ export default function Layout() {
           <div>
             <h4 className="text-white font-bold mb-3">Featured Guides</h4>
             <ul className="space-y-1 text-slate-400">
-              <li><Link to="/guides" className="hover:text-indigo-300">Single rooms near Makerere</Link></li>
-              <li><Link to="/guides" className="hover:text-indigo-300">Hostels near Mulago Hospital</Link></li>
-              <li><Link to="/guides" className="hover:text-indigo-300">Cheap rooms in Kikoni</Link></li>
-              <li><Link to="/guides" className="hover:text-indigo-300">Guesthouses near Entebbe Airport</Link></li>
+              <li><a href="/guides/single-rooms-near-makerere/" className="hover:text-indigo-300">Single rooms near Makerere</a></li>
+              <li><a href="/guides/hostels-near-mulago/" className="hover:text-indigo-300">Hostels near Mulago Hospital</a></li>
+              <li><a href="/guides/cheap-rooms-kikoni/" className="hover:text-indigo-300">Cheap rooms in Kikoni</a></li>
+              <li><a href="/guides/apartments-naalya/" className="hover:text-indigo-300">Apartments in Naalya</a></li>
+              <li><a href="/guides/rentals-bukoto/" className="hover:text-indigo-300">Houses in Bukoto</a></li>
+              <li><a href="/guides/" className="hover:text-indigo-300 font-semibold">View all guides →</a></li>
             </ul>
           </div>
           <div>
@@ -53,11 +56,10 @@ export default function Layout() {
         <div className="border-t border-slate-800 text-center py-4 text-xs text-slate-500">
           © {new Date().getFullYear()} Property Hub Uganda · All rights reserved.
         </div>
-        {/* Floating Chat Bubble (from your HTML) */}
-        <a href="https://wa.me/256700000000" target="_blank" rel="noreferrer" className="fixed bottom-6 left-6 z-50 bg-indigo-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg hover:scale-110 transition">
-          <i className="fab fa-whatsapp"></i>
-        </a>
       </footer>
+
+      {/* AI Chatbot */}
+      <Chatbot />
     </div>
   );
 }
