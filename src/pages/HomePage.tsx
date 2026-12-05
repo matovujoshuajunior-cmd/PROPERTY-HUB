@@ -10,14 +10,19 @@ export default function HomePage() {
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    fetchProperties(12).then(({ data }) => { setItems(data); setLoading(false); });
+    fetchProperties(12).then(({ data }) => { 
+      setItems(data); 
+      setLoading(false); 
+    });
   }, []);
 
   const filtered = filter === 'all' ? items : items.filter(p => p.property_type === filter);
 
   return (
     <>
-      <Helmet><title>Houses for Rent, Apartments & Land for Sale in Uganda | Property Hub</title></Helmet>
+      <Helmet>
+        <title>Houses for Rent, Apartments & Land for Sale in Uganda | Property Hub</title>
+      </Helmet>
 
       {/* HERO */}
       <section className="relative bg-slate-900 text-white overflow-hidden" style={{ minHeight: '400px' }}>
@@ -25,8 +30,12 @@ export default function HomePage() {
         <div className="absolute inset-0 hero-gradient"></div>
         <div className="relative max-w-7xl mx-auto px-4 py-16 md:py-20">
           <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-extrabold leading-tight">Houses for Rent, Apartments & Land for Sale in Uganda</h1>
-            <p className="mt-3 text-slate-200 text-base md:text-lg">Browse verified houses for rent in Kampala, apartments in Naalya, guesthouses in Entebbe, and titled land for sale in Wakiso. Direct broker contact, no scams.</p>
+            <h1 className="text-4xl md:text-5xl font-extrabold leading-tight">
+              Houses for Rent, Apartments & Land for Sale in Uganda
+            </h1>
+            <p className="mt-3 text-slate-200 text-base md:text-lg">
+              Browse verified houses for rent in Kampala, apartments in Naalya, guesthouses in Entebbe, and titled land for sale in Wakiso. Direct broker contact, no scams.
+            </p>
             <div className="mt-6 relative max-w-lg">
               <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
               <Link to="/properties" className="block w-full pl-12 pr-4 py-3 rounded-xl text-slate-800 bg-white font-medium hover:bg-slate-50 transition">
@@ -47,7 +56,9 @@ export default function HomePage() {
       {/* TRUST BANNER */}
       <div className="max-w-7xl mx-auto px-4 mt-8">
         <div className="relative bg-emerald-50 border border-emerald-200 rounded-2xl p-6 md:p-8">
-          <h3 className="font-bold text-emerald-800 text-lg mb-4 flex items-center gap-2"><i className="fas fa-shield-alt"></i> How to find a trustworthy broker</h3>
+          <h3 className="font-bold text-emerald-800 text-lg mb-4 flex items-center gap-2">
+            <i className="fas fa-shield-alt"></i> How to find a trustworthy broker
+          </h3>
           <ul className="grid md:grid-cols-2 gap-3 text-sm text-emerald-900">
             <li><i className="fas fa-check-circle text-emerald-600 mr-2"></i><strong>Verified</strong> — property reviewed and confirmed by our team.</li>
             <li><i className="fas fa-star text-amber-500 mr-2"></i><strong>Trusted</strong> — broker with 4★+, 10+ reviews.</li>
@@ -61,10 +72,14 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 py-10">
         <div className="flex gap-2 overflow-x-auto pb-4 mb-6">
           {['all', 'rental', 'sale', 'guesthouse'].map(f => (
-            <button key={f} onClick={() => setFilter(f)} className={`filter-pill ${filter === f ? 'active' : ''}`}>
+            <button 
+              key={f} 
+              onClick={() => setFilter(f)} 
+              className={`filter-pill ${filter === f ? 'active' : ''}`}
+            >
               {f === 'all' ? 'All' : f === 'sale' ? 'Properties' : f === 'rental' ? 'Rentals' : 'Guesthouses'}
             </button>
-        ))}
+          ))}
         </div>
 
         {loading ? (
