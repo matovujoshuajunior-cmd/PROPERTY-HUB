@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import PropertyCard from '../components/PropertyCard'; // NO CURLY BRACES HERE
-import { fetchBrokerById, fetchBrokerListings, Broker, isTrustedBroker } from '../lib/api';
+import PropertyCard from '../components/PropertyCard';
+import { fetchBrokerById, fetchBrokerListings, Broker, isTrustedBroker, Property } from '../lib/api';
 
 export default function BrokerProfilePage() {
   const { id } = useParams<{ id: string }>();
   const [broker, setBroker] = useState<Broker | null>(null);
-  const [listings, setListings] = useState<any[]>([]);
+  const [listings, setListings] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function BrokerProfilePage() {
               <i className="fas fa-bolt text-emerald-600" />
               <strong className="text-slate-900">Lead Score:</strong> {broker.lead_score ?? 0}
             </span>
-         3>
+          </div>
         </div>
 
         <h2 className="text-xl font-bold mb-4 text-slate-900">Active Listings ({listings.length})</h2>
