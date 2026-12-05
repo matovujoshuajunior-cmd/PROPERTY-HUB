@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { fetchPropertyById, formatUGX, typeLabel, FALLBACK_IMAGE, type SafeProperty } from '../lib/properties';
+import { fetchPropertyById, formatPrice, type Property } from '../lib/api';
 import QuizModal from '../components/QuizModal';
 
 export default function PropertyDetailsPage() {
   const { id = '' } = useParams();
-  const [p, setP] = useState<SafeProperty | null>(null);
+  const [p, setP] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   useEffect(() => {
-    fetchPropertyById(id).then(({ data }) => { setP(data); setLoading(false); });
+    if (!id) return;
+    fetchPropertyById(id)
+      .then((data) => { setP(data); setLoading(false); })
+      .catch((err) => { console.error(err); setLoading(false); });
   }, [id]);
 
   if (loading) return <div className="max-w-5xl mx-auto px-4 py-12"><div className="h-96 rounded-2xl bg-slate-200 animate-pulse" /></div>;
@@ -21,7 +24,7 @@ export default function PropertyDetailsPage() {
     <>
       <Helmet>
         <title>{`${p.title} — ${p.address} | Property Hub Uganda`}</title>
-        <meta name="description" content={`${p.title} in ${p.address}. ${formatUGX(p.price_amount)}. Verified listing.`} />
+        <meta name="description" content={`${p.title} in ${p.address}. ${formatPrice(p.price_amount)}. Verified listing.`} />
       </Helmet>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -34,7 +37,12 @@ export default function PropertyDetailsPage() {
         <div className="grid lg:grid-cols-[1.6fr_1fr] gap-8">
           <div>
             <div className="rounded-2xl overflow-hidden bg-slate-100 aspect-[4/3]">
-              <img src={p.image} alt={p.title} className="w-full h-full object-cover" onError={(e) => { if (e.currentTarget.src !== FALLBACK_IMAGE) e.currentTarget.src = FALLBACK_IMAGE; }} />
+              <img 
+                src={p.media_urls?.[0] || '/og-cover.jpg'} 
+                alt={p.title} 
+                className="w-full h-full object-cover" 
+                onError={(e) => { (e.target as HTMLImageElement).src = '/og-cover.jpg'; }} 
+              />
             </div>
             <h1 className="mt-6 text-2xl md:text-3xl font-bold text-slate-900">{p.title}</h1>
             <p className="text-slate-500 mt-2"><i className="fas fa-map-pin mr-2"></i>{p.address}</p>
@@ -46,9 +54,9 @@ export default function PropertyDetailsPage() {
 
           <aside className="lg:sticky lg:top-24 h-fit space-y-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-6">
-              <span className="inline-block text-xs font-bold uppercase bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">{typeLabel(p.property_type)}</span>
-              <p className="mt-4 text-3xl font-extrabold text-indigo-700">{formatUGX(p.price_amount)}</p>
-              {p.isVerified && <p className="mt-4 text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3"><i className="fas fa-shield-halved mr-2"></i>Verified listing</p>}
+              <span className="inline-block text-xs font-bold uppercase bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full capitalize">{p.property_type}</span>
+              <p className="mt-4 text-3xl font-extrabold text-indigo-700">{formatPrice(p.price_amount)}</p>
+              {p.verification_status === 'approved' && <p className="mt-4 text-sm text-emerald-700 bg-emerald-50 rounded-xl p-3"><i className="fas fa-shield-halved mr-2"></i>Verified listing</p>}
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-6">
@@ -59,7 +67,6 @@ export default function PropertyDetailsPage() {
                     <span className="w-11 h-11 grid place-items-center rounded-full bg-indigo-50 text-indigo-600"><i className="fas fa-user-tie"></i></span>
                     <div>
                       <p className="font-medium text-slate-800 group-hover:text-indigo-700">{p.broker.business_name}</p>
-                      {p.broker.is_trusted && <p className="text-xs text-amber-600 font-semibold"><i className="fas fa-star mr-1"></i>Trusted Broker</p>}
                     </div>
                   </Link>
                   
