@@ -1,6 +1,4 @@
 import { Routes, Route } from 'react-router-dom';
-
-// Import your pages (adjust .tsx to .jsx if you are using JavaScript)
 import HomePage from './pages/HomePage';
 import GuidesPage from './pages/GuidesPage';
 import PropertyDetailsPage from './pages/PropertyDetailsPage';
