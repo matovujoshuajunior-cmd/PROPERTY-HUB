@@ -160,8 +160,14 @@ export async function submitProperty(payload: {
   return data as Property;
 }
 
-export function formatPrice(amount: number | string | null | undefined) {
-  return Number(amount ?? 0).toLocaleString('en-UG') + ' UGX';
+// Replace the old formatPrice function with this one
+export function formatPrice(price: number | string | null | undefined): string {
+  // Convert to number safely. If it's NaN or undefined, return a fallback
+  const num = Number(price);
+  if (isNaN(num) || num === 0) {
+    return 'Price on request';
+  }
+  return num.toLocaleString() + ' UGX';
 }
 
 export function isTrustedBroker(broker: Broker | null | undefined) {
