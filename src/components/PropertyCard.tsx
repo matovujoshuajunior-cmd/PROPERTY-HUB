@@ -12,13 +12,7 @@ interface PropertyCardProps {
 }
 
 export default function PropertyCard({
-  property,
-  showDashboardMode = false,
-  onEdit,
-  onBoost,
-  onPause,
-  onDelete,
-  onRequestVerification
+  property, showDashboardMode = false, onEdit, onBoost, onPause, onDelete, onRequestVerification
 }: PropertyCardProps) {
   const img = property.media_urls?.[0] || '/og-cover.jpg';
   const typeLabel = property.property_type === 'rental' ? 'For Rent'
