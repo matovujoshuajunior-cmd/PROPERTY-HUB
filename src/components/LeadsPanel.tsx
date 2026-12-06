@@ -1,149 +1,169 @@
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { type Lead } from '../lib/api';
+import { supabase, sendEmail, sendSms, waLink, SITE_URL } from '../lib/supabase';
+import { formatPrice, type Lead } from '../lib/api';
 
-interface LeadsPanelProps {
-  leads: Lead[];
-  loading: boolean;
-  walletBalance: number;
-  onRefresh: () => void;
-  onUnlock: () => void;
-  onClose: () => void;
-}
+interface Props { leads: Lead[]; userId: string; wallet: number; onRefresh: () => void; onClose: () => void }
 
-export default function LeadsPanel({ leads, loading, walletBalance, onRefresh, onUnlock, onClose }: LeadsPanelProps) {
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
+export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [contact, setContact] = useState<Lead | null>(null);
 
-  const visibleLeads = leads.filter(l => l.status !== 'rejected');
+  const visible = leads.filter(l => l.status !== 'rejected');
 
-  const handleUnlock = async (lead: Lead) => {
-    if (!confirm(`Unlock this lead for ${lead.cost.toLocaleString()} UGX?`)) return;
-    setActionLoading(lead.id);
+  const unlock = async (l: Lead) => {
+    const cost = Number(l.cost || 0);
+    if (wallet < cost) { setError(`You need ${formatPrice(cost)} in your wallet to unlock this lead.`); return; }
+    if (!confirm(`Unlock this lead for ${formatPrice(cost)}?`)) return;
+    setBusyId(l.id); setError(null);
     try {
-      const { error: walletError } = await supabase.rpc('deduct_wallet', {
-        p_user_id: lead.broker_id,
-        p_amount: lead.cost,
-        p_type: 'lead_unlock',
-        p_reference: lead.id,
-        p_description: 'Lead unlock'
+      const { error: wErr } = await supabase.rpc('deduct_wallet', {
+        p_user_id: userId, p_amount: cost, p_type: 'lead_unlock',
+        p_reference: l.id, p_description: 'Lead unlock'
       });
-      if (walletError) throw new Error(walletError.message || 'Insufficient wallet balance');
+      if (wErr) throw new Error(wErr.message || 'Wallet deduction failed');
 
-      const { error } = await supabase.from('lead_requests').update({
-        status: 'approved',
-        approved_at: new Date().toISOString(),
-        unlocked_at: new Date().toISOString(),
-        follow_up_sent: false
-      }).eq('id', lead.id);
-      if (error) throw error;
+      const { error: uErr } = await supabase.from('lead_requests').update({
+        status: 'approved', approved_at: new Date().toISOString(),
+        unlocked_at: new Date().toISOString(), follow_up_sent: false
+      }).eq('id', l.id);
+      if (uErr) {
+        await supabase.rpc('add_to_wallet', {
+          p_user_id: userId, p_amount: cost, p_type: 'refund',
+          p_reference: l.id, p_description: 'Refund — unlock failed'
+        });
+        throw uErr;
+      }
 
-      alert(`✅ Lead unlocked!\nVisitor: ${lead.visitor_name}`);
-      await onUnlock();
-    } catch (err: any) {
-      alert('Error: ' + err.message);
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleReject = async (lead: Lead) => {
-    if (!confirm('Reject this lead?')) return;
-    setActionLoading(lead.id);
-    try {
-      await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', lead.id);
+      const { data: me } = await supabase.from('profiles').select('business_name,phone,email').eq('id', userId).maybeSingle();
+      const p = l.properties;
+      const link = waLink(me?.phone);
+      if (l.visitor_email) {
+        await sendEmail(l.visitor_email, '🎉 Your request was approved',
+          `Hello ${l.visitor_name},\n\nYour request for "${p?.title || 'the property'}" was APPROVED.\n\n` +
+          `Broker: ${me?.business_name || 'Your broker'}\nPhone: ${me?.phone || '—'}\n` +
+          (link ? `WhatsApp: ${link}\n` : '') +
+          `\nNext steps:\n1. Message the broker now.\n2. Agree a viewing time.\n` +
+          `3. Never pay before you see the property in person.\n4. Only pay after a written agreement.\n\n` +
+          `We will check in with you in 3 days.\n\n— Property Hub\n${SITE_URL}`);
+      }
+      if (l.visitor_whatsapp) {
+        await sendSms(l.visitor_whatsapp, `Approved! Broker: ${me?.business_name || 'Broker'}. ${link ? 'Chat: ' + link : ''}`);
+      }
+      setContact({ ...l, status: 'approved' });
       onRefresh();
     } catch (err: any) {
-      alert('Error: ' + err.message);
-    } finally {
-      setActionLoading(null);
-    }
+      setError(err?.message || 'Could not unlock this lead.');
+    } finally { setBusyId(null); }
   };
 
-  const handleViewContact = async (lead: Lead) => {
-    alert(`Contact Details:\n\nName: ${lead.visitor_name}\nEmail: ${lead.visitor_email}\nWhatsApp: ${lead.visitor_whatsapp}\nUnlocked: ${lead.unlocked_at ? new Date(lead.unlocked_at).toLocaleString() : '—'}`);
-  };
-
-  const handleRemove = async (lead: Lead) => {
-    if (!confirm('Remove this lead permanently?')) return;
-    setActionLoading(lead.id);
+  const reject = async (l: Lead) => {
+    if (!confirm('Reject this lead? The visitor will be told and shown alternatives.')) return;
+    setBusyId(l.id); setError(null);
     try {
-      await supabase.from('lead_requests').delete().eq('id', lead.id);
+      const { error: rErr } = await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', l.id);
+      if (rErr) throw rErr;
+      if (l.visitor_email) {
+        const area = (l.properties?.address || 'Kampala').split(',')[0].trim();
+        await sendEmail(l.visitor_email, 'About your property request',
+          `Hello ${l.visitor_name},\n\nThe broker could not take your request for "${l.properties?.title || 'the property'}".\n` +
+          `It may already be rented.\n\nSee similar options in ${area}:\n${SITE_URL}/properties?q=${encodeURIComponent(area)}\n\n— Property Hub`);
+      }
       onRefresh();
     } catch (err: any) {
-      alert('Error: ' + err.message);
-    } finally {
-      setActionLoading(null);
-    }
+      setError(err?.message || 'Could not reject this lead.');
+    } finally { setBusyId(null); }
   };
 
-  const getFollowUpBadge = (lead: Lead) => {
-    if (lead.status !== 'approved' || !lead.approved_at) return null;
-    if (lead.follow_up_sent) {
-      return <span className="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded-full"><i className="fas fa-check mr-1" />Follow-up sent</span>;
-    }
-    const daysLeft = Math.max(0, 3 - Math.floor((Date.now() - new Date(lead.approved_at).getTime()) / 86400000));
-    return <span className="bg-violet-100 text-violet-800 text-[10px] font-bold px-2 py-0.5 rounded-full"><i className="fas fa-clock mr-1" />Follow-up in {daysLeft}d</span>;
+  const remove = async (l: Lead) => {
+    if (!confirm('Remove this lead from your list?')) return;
+    setBusyId(l.id);
+    const { error: dErr } = await supabase.from('lead_requests').delete().eq('id', l.id);
+    setBusyId(null);
+    if (dErr) { setError(dErr.message); return; }
+    onRefresh();
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h4 className="font-semibold text-lg text-slate-900">📨 My Leads</h4>
-        <div className="flex gap-2">
-          <button onClick={onRefresh} className="text-xs bg-slate-100 px-3 py-1 rounded-full hover:bg-slate-200">
-            <i className="fas fa-sync-alt mr-1" />Refresh
-          </button>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+    <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h3 className="font-bold text-slate-900"><i className="fas fa-bolt text-rose-500 mr-2" />My leads</h3>
+        <div className="flex items-center gap-2">
+          <button onClick={onRefresh} className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200"><i className="fas fa-rotate mr-1" />Refresh</button>
+          <button onClick={onClose} className="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Close panel"><i className="fas fa-xmark" /></button>
         </div>
       </div>
 
-      {loading ? (
-        <p className="text-slate-500 text-sm">Loading...</p>
-      ) : visibleLeads.length === 0 ? (
-        <div className="text-center py-8 text-sm text-slate-500">No leads yet.</div>
+      {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-sm">{error}</div>}
+
+      {contact && (
+        <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-bold text-emerald-900 text-sm mb-1">Contact unlocked</div>
+              <div className="text-sm text-emerald-900 space-y-0.5">
+                <div><strong>{contact.visitor_name}</strong></div>
+                <div>{contact.visitor_email}</div>
+                <div className="num">{contact.visitor_whatsapp}</div>
+              </div>
+              {waLink(contact.visitor_whatsapp) && (
+                <a href={waLink(contact.visitor_whatsapp)} target="_blank" rel="noreferrer"
+                  className="inline-block mt-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full">
+                  <i className="fab fa-whatsapp mr-1" />Open WhatsApp
+                </a>
+              )}
+            </div>
+            <button onClick={() => setContact(null)} className="text-emerald-700 hover:text-emerald-900" aria-label="Dismiss"><i className="fas fa-xmark" /></button>
+          </div>
+        </div>
+      )}
+
+      {visible.length === 0 ? (
+        <div className="text-center py-10 text-slate-500">
+          <i className="fas fa-inbox text-3xl text-slate-300 block mb-3" />
+          <p className="text-sm">No leads yet. Verified listings with 3+ photos attract the first enquiries fastest.</p>
+        </div>
       ) : (
         <div className="space-y-2">
-          {visibleLeads.map(lead => {
-            const isPending = lead.status === 'pending';
-            const isApproved = lead.status === 'approved';
-            const statusLabel = isApproved ? '✅ Unlocked' : isPending ? '⏳ Pending' : '⏰ Expired';
-            const statusCls = isApproved ? 'bg-emerald-100 text-emerald-800' :
-                             isPending ? 'bg-amber-100 text-amber-800' :
-                             'bg-slate-100 text-slate-600';
-
+          {visible.map(l => {
+            const pending = l.status === 'pending';
+            const approved = l.status === 'approved';
+            const daysLeft = approved && l.approved_at
+              ? Math.max(0, 3 - Math.floor((Date.now() - new Date(l.approved_at).getTime()) / 86400000)) : 0;
             return (
-              <div key={lead.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-slate-900 truncate">
-                    {lead.properties?.title || 'Unknown property'}
-                    {lead.lead_type === 'hot' && <span className="text-red-500 text-xs ml-2">🔥 Hot</span>}
-                    <span className="text-xs text-slate-400 ml-2">({lead.lead_type})</span>
-                  </p>
-                  {getFollowUpBadge(lead)}
+              <div key={l.id} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div className="flex-1 min-w-[170px]">
+                  <div className="font-semibold text-slate-900 text-sm line-clamp-1">
+                    {l.properties?.title || 'Property'}
+                    {l.lead_type === 'hot' && <span className="ml-2 text-rose-500 text-xs">🔥 Hot</span>}
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {pending ? `${l.visitor_name.split(' ')[0]} *** · contact hidden` : l.visitor_name} · {l.lead_type} · {l.total_score}/12
+                  </div>
                 </div>
-                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${statusCls}`}>{statusLabel}</span>
+                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${approved ? 'bg-emerald-100 text-emerald-800' : pending ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}`}>
+                  {approved ? 'Unlocked' : pending ? 'Pending' : 'Expired'}
+                </span>
+                {approved && (
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-100 text-violet-800">
+                    {l.follow_up_sent ? 'Follow-up sent' : `Follow-up in ${daysLeft}d`}
+                  </span>
+                )}
                 <div className="flex items-center gap-2 flex-wrap">
-                  {isPending && (
+                  {pending && (
                     <>
-                      <button onClick={() => handleUnlock(lead)} disabled={actionLoading === lead.id}
-                        className="bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full hover:bg-emerald-600 disabled:opacity-60">
-                        <i className="fas fa-unlock mr-1" />Unlock · {lead.cost.toLocaleString()} UGX
+                      <button onClick={() => unlock(l)} disabled={busyId === l.id}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full disabled:opacity-60">
+                        <i className="fas fa-unlock mr-1" />Unlock · {formatPrice(l.cost)}
                       </button>
-                      <button onClick={() => handleReject(lead)} disabled={actionLoading === lead.id}
-                        className="text-xs bg-red-500 text-white px-3 py-1.5 rounded-full hover:bg-red-600 disabled:opacity-60">
-                        Reject
-                      </button>
+                      <button onClick={() => reject(l)} disabled={busyId === l.id}
+                        className="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-full disabled:opacity-60">Reject</button>
                     </>
                   )}
-                  {isApproved && (
+                  {approved && (
                     <>
-                      <button onClick={() => handleViewContact(lead)} className="text-xs text-blue-600 font-medium hover:underline">
-                        <i className="fas fa-eye mr-1" />View Contact
-                      </button>
-                      <button onClick={() => handleRemove(lead)} disabled={actionLoading === lead.id}
-                        className="text-xs text-red-500 font-medium hover:underline disabled:opacity-60">
-                        <i className="fas fa-trash mr-1" />
-                      </button>
+                      <button onClick={() => setContact(l)} className="text-xs font-semibold text-sky-600 hover:underline"><i className="fas fa-address-card mr-1" />Contact</button>
+                      <button onClick={() => remove(l)} disabled={busyId === l.id} className="text-xs font-semibold text-rose-500 hover:underline"><i className="fas fa-trash" /></button>
                     </>
                   )}
                 </div>
@@ -152,6 +172,8 @@ export default function LeadsPanel({ leads, loading, walletBalance, onRefresh, o
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }
+
+export default LeadsPanel;
