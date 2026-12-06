@@ -6,16 +6,9 @@ import PropertyDetailsPage from './pages/PropertyDetailsPage';
 import GuidesPage from './pages/GuidesPage';
 import BrokerPortalPage from './pages/BrokerPortalPage';
 import BrokerProfilePage from './pages/BrokerProfilePage';
-import { useEffect } from 'react';
-import { checkAndExpireOldLeads } from './lib/leads';
+import BrokerDashboardPage from './pages/BrokerDashboardPage';
 
 export default function App() {
-  useEffect(() => {
-    // Check for expired leads every 30 minutes
-    checkAndExpireOldLeads();
-    const interval = setInterval(checkAndExpireOldLeads, 30 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -25,6 +18,7 @@ export default function App() {
         <Route path="/broker/:id" element={<BrokerProfilePage />} />
         <Route path="/guides" element={<GuidesPage />} />
         <Route path="/broker" element={<BrokerPortalPage />} />
+        <Route path="/dashboard" element={<BrokerDashboardPage />} />
       </Route>
     </Routes>
   );
