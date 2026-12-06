@@ -1,16 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Redirecting to Property Hub...</title>
-  <script>
-    const path = window.location.pathname;
-    const search = window.location.search;
-    // Redirect to root with the original path saved as a parameter
-    window.location.replace('/?' + new URLSearchParams({ p: path + search }).toString());
-  </script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Property Hub Uganda</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b16;color:#e8edf9;
+    font:15px/1.6 'Inter',system-ui,-apple-system,sans-serif}
+  .b{text-align:center;padding:24px}
+  .r{width:38px;height:38px;margin:0 auto 16px;border:3px solid #23304f;border-top-color:#5b5bf0;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  p{color:#8b9ac0;font-size:13px}
+</style>
+<script>
+(function(){
+  try{
+    var path = window.location.pathname;
+    if (path.indexOf('/ops-console') === 0) { window.location.replace('/ops-console/'); return; }
+    var target = path + window.location.search + window.location.hash;
+    window.location.replace('/?p=' + encodeURIComponent(target));
+  }catch(e){ window.location.replace('/'); }
+})();
+</script>
 </head>
-<body>
-  <p>Redirecting to Property Hub...</p>
-</body>
+<body><div class="b"><div class="r"></div><p>Restoring your view…</p></div></body>
 </html>
