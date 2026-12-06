@@ -18,24 +18,33 @@ export default function BrokerPortalPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  async function submit(e: React.FormEvent) {
+async function submit(e: React.FormEvent) {
   e.preventDefault();
   setBusy(true); 
   setMsg(null);
+  
   try {
     if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({ 
+      const { data, error } = await supabase.auth.signUp({ 
         email, 
         password, 
-        options: { data: { business_name: bizName, phone } } 
+        options: { 
+          data: { business_name: bizName, phone },
+          emailRedirectTo: window.location.origin + '/broker'
+        } 
       });
+      
       if (error) throw error;
-      setMsg({ kind: 'ok', text: '✅ Account created! Check your email to confirm, then sign in.' });
+      
+      if (data.session) {
+        setMsg({ kind: 'ok', text: '✅ Account created! Welcome!' });
+      } else {
+        setMsg({ kind: 'ok', text: '✅ Account created! Check your email to confirm, then sign in.' });
+      }
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       
       if (error) {
-        // Better error messages
         if (error.message.includes('Email not confirmed')) {
           throw new Error('Please check your email and confirm your account before signing in.');
         } else if (error.message.includes('Invalid login credentials')) {
@@ -48,6 +57,7 @@ export default function BrokerPortalPage() {
       setMsg({ kind: 'ok', text: '✅ Welcome back!' });
     }
   } catch (err: any) {
+    console.error('Auth error:', err);
     setMsg({ kind: 'err', text: err.message || 'Something went wrong.' });
   } finally {
     setBusy(false);
