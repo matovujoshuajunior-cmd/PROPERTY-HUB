@@ -12,14 +12,7 @@ interface DashboardToolbarProps {
 }
 
 export default function DashboardToolbar({
-  walletBalance,
-  onRefreshWallet,
-  onEditProfile,
-  onAddProperty,
-  onVerification,
-  onLeads,
-  onHelp,
-  onTopUp
+  walletBalance, onRefreshWallet, onEditProfile, onAddProperty, onVerification, onLeads, onHelp, onTopUp
 }: DashboardToolbarProps) {
   const [isStuck, setIsStuck] = useState(false);
 
@@ -51,10 +44,7 @@ export default function DashboardToolbar({
         <i className="fas fa-wallet"></i>
         <span className="text-emerald-400">{walletBalance.toLocaleString()}</span>
         <span className="hidden sm:inline text-slate-400">UGX</span>
-        <button
-          onClick={onTopUp}
-          className="ml-1 text-xs bg-emerald-600 text-white px-3 py-0.5 rounded-full hover:bg-emerald-700 transition"
-        >
+        <button onClick={onTopUp} className="ml-1 text-xs bg-emerald-600 text-white px-3 py-0.5 rounded-full hover:bg-emerald-700 transition">
           + Top Up
         </button>
       </div>
@@ -71,39 +61,17 @@ export default function DashboardToolbar({
   );
 }
 
-function ToolbarButton({
-  onClick,
-  icon,
-  label,
-  primary,
-  green,
-  amber,
-  dark
-}: {
-  onClick: () => void;
-  icon: string;
-  label: string;
-  primary?: boolean;
-  green?: boolean;
-  amber?: boolean;
-  dark?: boolean;
+function ToolbarButton({ onClick, icon, label, primary, green, amber, dark }: {
+  onClick: () => void; icon: string; label: string; primary?: boolean; green?: boolean; amber?: boolean; dark?: boolean;
 }) {
-  const cls = primary
-    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-    : green
-    ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-    : amber
-    ? 'bg-amber-500 text-white hover:bg-amber-600'
-    : dark
-    ? 'bg-slate-700 text-white hover:bg-slate-800'
-    : 'bg-slate-100 text-slate-800 hover:bg-slate-200';
+  const cls = primary ? 'bg-indigo-600 text-white hover:bg-indigo-700' :
+              green ? 'bg-emerald-500 text-white hover:bg-emerald-600' :
+              amber ? 'bg-amber-500 text-white hover:bg-amber-600' :
+              dark ? 'bg-slate-700 text-white hover:bg-slate-800' :
+              'bg-slate-100 text-slate-800 hover:bg-slate-200';
 
   return (
-    <button
-      onClick={onClick}
-      title={label}
-      className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition min-h-[42px] ${cls}`}
-    >
+    <button onClick={onClick} title={label} className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition min-h-[42px] ${cls}`}>
       <i className={`fas ${icon}`} />
       <span className="hidden lg:inline">{label}</span>
     </button>
