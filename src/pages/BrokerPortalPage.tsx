@@ -19,28 +19,40 @@ export default function BrokerPortalPage() {
   }, []);
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); 
-    setMsg(null);
-    try {
-      if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ 
-          email, 
-          password, 
-          options: { data: { business_name: bizName, phone } } 
-        });
-        if (error) throw error;
-        setMsg({ kind: 'ok', text: 'Account created. Check email to confirm, then sign in.' });
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+  e.preventDefault();
+  setBusy(true); 
+  setMsg(null);
+  try {
+    if (mode === 'signup') {
+      const { error } = await supabase.auth.signUp({ 
+        email, 
+        password, 
+        options: { data: { business_name: bizName, phone } } 
+      });
+      if (error) throw error;
+      setMsg({ kind: 'ok', text: '✅ Account created! Check your email to confirm, then sign in.' });
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      
+      if (error) {
+        // Better error messages
+        if (error.message.includes('Email not confirmed')) {
+          throw new Error('Please check your email and confirm your account before signing in.');
+        } else if (error.message.includes('Invalid login credentials')) {
+          throw new Error('Wrong email or password. Please try again.');
+        } else {
+          throw error;
+        }
       }
-    } catch (err: any) {
-      setMsg({ kind: 'err', text: err?.message || 'Something went wrong.' });
-    } finally {
-      setBusy(false);
+      
+      setMsg({ kind: 'ok', text: '✅ Welcome back!' });
     }
+  } catch (err: any) {
+    setMsg({ kind: 'err', text: err.message || 'Something went wrong.' });
+  } finally {
+    setBusy(false);
   }
+}
 
   if (session) {
     return (
