@@ -71,9 +71,7 @@ export default function ProfileForm({ userId, onClose }: ProfileFormProps) {
             className="bg-indigo-600 text-white py-2.5 px-6 rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-60">
             {saving ? 'Saving...' : 'Save'}
           </button>
-          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-600 hover:underline">
-            Cancel
-          </button>
+          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-600 hover:underline">Cancel</button>
         </div>
       </form>
     </div>
