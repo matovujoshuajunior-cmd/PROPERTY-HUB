@@ -6,7 +6,7 @@
   <script>
     const path = window.location.pathname;
     const search = window.location.search;
-    // Redirect to root with the original path as a parameter
+    // Redirect to root with the original path saved as a parameter
     window.location.replace('/?' + new URLSearchParams({ p: path + search }).toString());
   </script>
 </head>
