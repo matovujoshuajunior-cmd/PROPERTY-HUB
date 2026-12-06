@@ -4,15 +4,21 @@ import { formatPrice, isTrustedBroker, type Property } from '../lib/api';
 interface PropertyCardProps {
   property: Property;
   showDashboardMode?: boolean;
+  showBrokerLink?: boolean;
   onEdit?: () => void;
-  onBoost?: () => void;
   onPause?: () => void;
   onDelete?: () => void;
   onRequestVerification?: () => void;
 }
 
 export default function PropertyCard({
-  property, showDashboardMode = false, onEdit, onBoost, onPause, onDelete, onRequestVerification
+  property,
+  showDashboardMode = false,
+  showBrokerLink = true,
+  onEdit,
+  onPause,
+  onDelete,
+  onRequestVerification
 }: PropertyCardProps) {
   const img = property.media_urls?.[0] || '/og-cover.jpg';
   const typeLabel = property.property_type === 'rental' ? 'For Rent'
@@ -69,14 +75,11 @@ export default function PropertyCard({
             <button onClick={onEdit} className="text-xs text-indigo-600 font-medium hover:underline">
               <i className="fas fa-edit mr-1" />Edit
             </button>
-            <button onClick={onBoost} className="text-xs text-emerald-600 font-medium hover:underline">
-              <i className="fas fa-rocket mr-1" />Boost
-            </button>
             <button onClick={onPause} className="text-xs text-blue-600 font-medium hover:underline">
               <i className={`fas ${property.is_paused ? 'fa-play' : 'fa-pause'} mr-1`} />
               {property.is_paused ? 'Resume' : 'Pause'}
             </button>
-            {(vStatus === 'rejected' || vStatus === 'pending') && onRequestVerification && (
+            {(vStatus === 'rejected' || vStatus === 'pending' || vStatus === 'unverified') && onRequestVerification && (
               <button onClick={onRequestVerification} className="text-xs text-amber-600 font-medium hover:underline">
                 <i className="fas fa-shield-alt mr-1" />Verify
               </button>
@@ -87,7 +90,7 @@ export default function PropertyCard({
           </div>
         ) : (
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            {property.broker ? (
+            {showBrokerLink && property.broker ? (
               <Link to={`/broker/${property.broker.id}`} className="text-xs font-medium text-indigo-600 hover:underline">
                 <i className="fas fa-user-circle mr-1" /> {property.broker.business_name}
               </Link>
