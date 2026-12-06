@@ -54,7 +54,6 @@ export default function AddPropertyForm({ userId, walletBalance, onSuccess, onCl
         owner_id: userId
       });
 
-      // Deduct verification fee
       const { error: walletError } = await (await import('../lib/supabase')).supabase.rpc('deduct_wallet', {
         p_user_id: userId,
         p_amount: VERIFICATION_FEE,
@@ -87,34 +86,19 @@ export default function AddPropertyForm({ userId, walletBalance, onSuccess, onCl
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold mb-1 text-slate-700">Title * (be specific for SEO)</label>
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={e => setTitle(e.target.value)}
+          <input type="text" required value={title} onChange={e => setTitle(e.target.value)}
             className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none"
-            placeholder="e.g. Cheap 2 Bedroom Apartment for Rent in Naalya under 800k"
-          />
+            placeholder="e.g. Cheap 2 Bedroom Apartment for Rent in Naalya under 800k" />
         </div>
         <div>
           <label className="block text-xs font-bold mb-1 text-slate-700">Price (UGX) *</label>
-          <input
-            type="number"
-            required
-            value={price}
-            onChange={e => setPrice(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none"
-            placeholder="800000"
-          />
+          <input type="number" required value={price} onChange={e => setPrice(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none" placeholder="800000" />
         </div>
         <div>
           <label className="block text-xs font-bold mb-1 text-slate-700">Property Type *</label>
-          <select
-            required
-            value={type}
-            onChange={e => setType(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none"
-          >
+          <select required value={type} onChange={e => setType(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none">
             <option value="Rentals">Rentals</option>
             <option value="Properties">Properties (Sale)</option>
             <option value="Guesthouses">Guesthouses</option>
@@ -122,32 +106,18 @@ export default function AddPropertyForm({ userId, walletBalance, onSuccess, onCl
         </div>
         <div>
           <label className="block text-xs font-bold mb-1 text-slate-700">Address * (area, city)</label>
-          <input
-            type="text"
-            required
-            value={address}
-            onChange={e => setAddress(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none"
-            placeholder="e.g. Naalya, Kampala"
-          />
+          <input type="text" required value={address} onChange={e => setAddress(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none" placeholder="e.g. Naalya, Kampala" />
         </div>
 
         <div className="md:col-span-2">
           <label className="block text-xs font-bold mb-1 text-slate-700">Images (auto-compressed)</label>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={e => setFiles(e.target.files)}
-            className="w-full text-sm"
-          />
+          <input type="file" accept="image/*" multiple onChange={e => setFiles(e.target.files)} className="w-full text-sm" />
         </div>
 
         <div className="md:col-span-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800 flex items-start gap-2">
           <i className="fas fa-shield-alt mt-0.5"></i>
-          <span>
-            <strong>Verification required.</strong> A <strong>{VERIFICATION_FEE.toLocaleString()} UGX</strong> fee is deducted from your wallet. Your listing will show as "Pending" until approved.
-          </span>
+          <span><strong>Verification required.</strong> A <strong>{VERIFICATION_FEE.toLocaleString()} UGX</strong> fee is deducted from your wallet. Your listing will show as "Pending" until approved.</span>
         </div>
 
         {status && (
@@ -155,22 +125,15 @@ export default function AddPropertyForm({ userId, walletBalance, onSuccess, onCl
             status.type === 'error' ? 'bg-red-50 text-red-700' :
             status.type === 'success' ? 'bg-emerald-50 text-emerald-700' :
             'bg-indigo-50 text-indigo-700'
-          }`}>
-            {status.text}
-          </div>
+          }`}>{status.text}</div>
         )}
 
         <div className="md:col-span-2 flex gap-2">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-60 transition"
-          >
+          <button type="submit" disabled={submitting}
+            className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-60 transition">
             {submitting ? 'Submitting...' : 'Add & Submit for Verification'}
           </button>
-          <button type="button" onClick={onClose} className="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50">
-            Cancel
-          </button>
+          <button type="button" onClick={onClose} className="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50">Cancel</button>
         </div>
       </form>
     </div>
