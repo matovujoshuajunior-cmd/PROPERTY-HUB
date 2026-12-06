@@ -39,7 +39,6 @@ export async function submitVerificationRequest(
     throw new Error(`Insufficient wallet balance. Verification costs ${VERIFICATION_FEE.toLocaleString()} UGX.`);
   }
 
-  // Deduct wallet
   const { error: walletError } = await supabase.rpc('deduct_wallet', {
     p_user_id: brokerId,
     p_amount: VERIFICATION_FEE,
@@ -50,7 +49,6 @@ export async function submitVerificationRequest(
 
   if (walletError) throw new Error(walletError.message || 'Wallet deduction failed');
 
-  // Create verification request
   const { data, error } = await supabase
     .from('property_verification_requests')
     .insert({
@@ -66,11 +64,7 @@ export async function submitVerificationRequest(
 
   if (error) throw error;
 
-  // Update property status
-  await supabase
-    .from('properties')
-    .update({ verification_status: 'pending' })
-    .eq('id', propertyId);
+  await supabase.from('properties').update({ verification_status: 'pending' }).eq('id', propertyId);
 
   return data;
 }
