@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /break-bread.html
+Disallow: /ops-console/
 Disallow: /dashboard
-Disallow: /broker/*
+Disallow: /broker
+Disallow: /break-bread.html
 
 Sitemap: https://propertyhub.dpdns.org/sitemap.xml
