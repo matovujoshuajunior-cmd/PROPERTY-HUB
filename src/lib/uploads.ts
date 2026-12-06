@@ -1,14 +1,10 @@
 import { supabase } from './supabase';
 
-// Install: npm install browser-image-compression
-// Or use CDN in index.html: <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
-
 export async function compressAndUploadImage(
   file: File,
   userId: string,
   bucket: string = 'property-media'
 ): Promise<string> {
-  // Compress image
   let compressedFile: File = file;
   
   if (typeof window !== 'undefined' && (window as any).imageCompression) {
@@ -22,12 +18,10 @@ export async function compressAndUploadImage(
     compressedFile = await (window as any).imageCompression(file, options);
   }
 
-  // Generate unique filename
   const timestamp = Date.now();
   const randomStr = Math.random().toString(36).substring(2, 8);
   const filename = `${userId}/${timestamp}_${randomStr}.jpg`;
 
-  // Upload to Supabase Storage
   const { error: uploadError } = await supabase.storage
     .from(bucket)
     .upload(filename, compressedFile, {
@@ -38,7 +32,6 @@ export async function compressAndUploadImage(
 
   if (uploadError) throw uploadError;
 
-  // Get public URL
   const { data } = supabase.storage.from(bucket).getPublicUrl(filename);
   return data.publicUrl;
 }
