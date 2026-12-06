@@ -16,11 +16,7 @@ export default function Layout() {
           <Link to="/" className="flex items-center gap-2 no-underline">
             <span className="text-2xl font-bold text-slate-800">🏠 Property<span className="text-indigo-600">Hub</span></span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/broker" className="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
-              <i className="fas fa-user-tie mr-2"></i>Broker Portal
-            </Link>
-          </div>
+          
         </div>
         <nav className="max-w-7xl mx-auto px-4 pb-2 hidden md:flex gap-1">
           <NavLink to="/" className={linkClass} end>Home</NavLink>
