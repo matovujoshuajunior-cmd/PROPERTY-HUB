@@ -62,6 +62,18 @@ export function isTrustedBroker(broker: Broker | null | undefined) {
   );
 }
 
+// ✅ ADDED: This was missing and caused the build error
+export async function fetchPropertyById(id: string): Promise<Property | null> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*, broker:profiles(*)')
+    .eq('id', id)
+    .single();
+  
+  if (error) return null;
+  return data as Property;
+}
+
 export async function fetchBrokerById(id: string): Promise<Broker | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', id).single();
   if (error) return null;
@@ -102,10 +114,7 @@ export async function unlockLead(leadId: string) {
 }
 
 export async function rejectLead(leadId: string) {
-  const { error } = await supabase
-    .from('lead_requests')
-    .update({ status: 'rejected' })
-    .eq('id', leadId);
+  const { error } = await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', leadId);
   if (error) throw error;
 }
 
@@ -115,10 +124,7 @@ export async function removeLead(leadId: string) {
 }
 
 export async function pauseProperty(propertyId: string, pause: boolean) {
-  const { error } = await supabase
-    .from('properties')
-    .update({ is_paused: pause })
-    .eq('id', propertyId);
+  const { error } = await supabase.from('properties').update({ is_paused: pause }).eq('id', propertyId);
   if (error) throw error;
 }
 
