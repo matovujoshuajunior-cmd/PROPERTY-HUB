@@ -22,14 +22,12 @@ export default function BrokerDashboardPage() {
   const [loadingProps, setLoadingProps] = useState(true);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
-  // Panel visibility
   const [showAddProperty, setShowAddProperty] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [showLeads, setShowLeads] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  // Modals
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
 
   useEffect(() => {
@@ -72,23 +70,17 @@ export default function BrokerDashboardPage() {
       loadWallet();
       loadProperties();
       loadLeads();
-      // Check if onboarding seen
       const seen = localStorage.getItem('ph_onboarding_seen_' + session.user.id);
       if (!seen) setShowOnboarding(true);
     }
   }, [session, loadWallet, loadProperties, loadLeads]);
 
-  // Real-time updates
   useEffect(() => {
     if (!session?.user?.id) return;
     const channel = supabase
       .channel('dashboard-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'properties' }, () => {
-        loadProperties();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_requests' }, () => {
-        loadLeads();
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'properties' }, () => { loadProperties(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_requests' }, () => { loadLeads(); })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [session, loadProperties, loadLeads]);
@@ -126,26 +118,17 @@ export default function BrokerDashboardPage() {
   };
 
   const handleOnboardingDone = () => {
-    if (session?.user?.id) {
-      localStorage.setItem('ph_onboarding_seen_' + session.user.id, '1');
-    }
+    if (session?.user?.id) localStorage.setItem('ph_onboarding_seen_' + session.user.id, '1');
     setShowOnboarding(false);
   };
 
-  if (!ready) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-center">Loading dashboard...</div>;
-  }
-
+  if (!ready) return <div className="max-w-5xl mx-auto px-4 py-12 text-center">Loading dashboard...</div>;
   if (!session) return null;
-
-  if (showOnboarding) {
-    return <OnboardingView onDone={handleOnboardingDone} onSkip={handleOnboardingDone} />;
-  }
+  if (showOnboarding) return <OnboardingView onDone={handleOnboardingDone} onSkip={handleOnboardingDone} />;
 
   return (
     <>
       <Helmet><title>Broker Dashboard | Property Hub Uganda</title></Helmet>
-
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold text-slate-900">📋 My Properties</h2>
@@ -165,41 +148,10 @@ export default function BrokerDashboardPage() {
           onTopUp={() => document.getElementById('topup-modal-trigger')?.click()}
         />
 
-        {showProfile && (
-          <ProfileForm
-            userId={session.user.id}
-            onClose={() => setShowProfile(false)}
-          />
-        )}
-
-        {showAddProperty && (
-          <AddPropertyForm
-            userId={session.user.id}
-            walletBalance={walletBalance}
-            onSuccess={() => { setShowAddProperty(false); loadProperties(); loadWallet(); }}
-            onClose={() => setShowAddProperty(false)}
-          />
-        )}
-
-        {showVerification && (
-          <VerificationPanel
-            properties={myProperties}
-            walletBalance={walletBalance}
-            onSuccess={() => { loadProperties(); loadWallet(); }}
-            onClose={() => setShowVerification(false)}
-          />
-        )}
-
-        {showLeads && (
-          <LeadsPanel
-            leads={myLeads}
-            loading={loadingLeads}
-            walletBalance={walletBalance}
-            onRefresh={loadLeads}
-            onUnlock={async () => { await loadLeads(); await loadWallet(); }}
-            onClose={() => setShowLeads(false)}
-          />
-        )}
+        {showProfile && <ProfileForm userId={session.user.id} onClose={() => setShowProfile(false)} />}
+        {showAddProperty && <AddPropertyForm userId={session.user.id} walletBalance={walletBalance} onSuccess={() => { setShowAddProperty(false); loadProperties(); loadWallet(); }} onClose={() => setShowAddProperty(false)} />}
+        {showVerification && <VerificationPanel properties={myProperties} walletBalance={walletBalance} onSuccess={() => { loadProperties(); loadWallet(); }} onClose={() => setShowVerification(false)} />}
+        {showLeads && <LeadsPanel leads={myLeads} loading={loadingLeads} walletBalance={walletBalance} onRefresh={loadLeads} onUnlock={async () => { await loadLeads(); await loadWallet(); }} onClose={() => setShowLeads(false)} />}
 
         <h3 className="font-semibold text-slate-800 mb-4 mt-6">Your Listings ({myProperties.length})</h3>
 
@@ -217,19 +169,12 @@ export default function BrokerDashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {myProperties.map(p => (
               <PropertyCard
-                key={p.id}
-                property={p}
-                showDashboardMode={true}
+                key={p.id} property={p} showDashboardMode={true}
                 onEdit={() => setEditingProperty(p)}
                 onBoost={handleBoost}
                 onPause={() => handlePause(p.id, p.is_paused)}
                 onDelete={() => handleDelete(p.id)}
-                onRequestVerification={() => {
-                  setShowVerification(true);
-                  setShowAddProperty(false);
-                  setShowProfile(false);
-                  setShowLeads(false);
-                }}
+                onRequestVerification={() => { setShowVerification(true); setShowAddProperty(false); setShowProfile(false); setShowLeads(false); }}
               />
             ))}
           </div>
@@ -237,11 +182,7 @@ export default function BrokerDashboardPage() {
       </div>
 
       {editingProperty && (
-        <EditPropertyModal
-          property={editingProperty}
-          onClose={() => setEditingProperty(null)}
-          onSuccess={() => { setEditingProperty(null); loadProperties(); }}
-        />
+        <EditPropertyModal property={editingProperty} onClose={() => setEditingProperty(null)} onSuccess={() => { setEditingProperty(null); loadProperties(); }} />
       )}
     </>
   );
