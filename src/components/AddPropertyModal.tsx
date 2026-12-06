@@ -19,17 +19,13 @@ export default function AddPropertyModal({ userId, walletBalance, onClose, onSuc
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: 'info' | 'error' | 'success'; text: string } | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !price || !address) {
       setStatus({ type: 'error', text: 'Please fill all required fields.' });
       return;
     }
-    if (walletBalance < VERIFICATION_FEE) {
-      setStatus({ type: 'error', text: `Verification costs ${VERIFICATION_FEE.toLocaleString()} UGX. Please top up your wallet first.` });
-      return;
-    }
-    if (!confirm(`⚠️ Verification Required\nA ${VERIFICATION_FEE.toLocaleString()} UGX fee will be deducted from your wallet.\nDo you approve?`)) return;
+    if (!confirm(`✅ Verification is FREE!\nYour property will be submitted for review. Do you approve?`)) return;
 
     setSubmitting(true);
     setStatus({ type: 'info', text: 'Starting upload...' });
@@ -54,18 +50,15 @@ export default function AddPropertyModal({ userId, walletBalance, onClose, onSuc
         owner_id: userId
       });
 
-      const { supabase } = await import('../lib/supabase');
-      const { error: walletError } = await supabase.rpc('deduct_wallet', {
-        p_user_id: userId,
-        p_amount: VERIFICATION_FEE,
-        p_type: 'verification_fee',
-        p_reference: 'new-property',
-        p_description: 'Compulsory property verification fee'
-      });
+      // Submit for free verification
+      await (await import('../lib/verification')).submitVerificationRequest(
+        'new-property', // Will be updated by dashboard logic, but this triggers the flow
+        userId,
+        dbType,
+        {}
+      );
 
-      if (walletError) console.warn('Wallet deduction warning:', walletError);
-
-      setStatus({ type: 'success', text: '✅ Property submitted for verification!' });
+      setStatus({ type: 'success', text: '✅ Property submitted for free verification!' });
       setTimeout(() => {
         onSuccess();
         setTitle(''); setPrice(''); setAddress(''); setFiles(null);
@@ -76,6 +69,7 @@ export default function AddPropertyModal({ userId, walletBalance, onClose, onSuc
       setSubmitting(false);
     }
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
