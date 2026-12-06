@@ -1,13 +1,50 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 import Chatbot from './Chatbot';
 
 export default function Layout() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    
+    // Check if user is logged in
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setCurrentUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCurrentUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleBrokerPortalClick = () => {
+    if (currentUser) {
+      navigate('/dashboard');
+    } else {
+      navigate('/broker');
+    }
+  };
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded-lg text-sm font-medium transition ${isActive ? 'text-indigo-700 bg-indigo-50' : 'text-slate-600 hover:text-indigo-700 hover:bg-slate-50'}`;
+    `px-3 py-2 rounded-lg text-sm font-medium transition ${
+      isActive ? 'text-indigo-700 bg-indigo-50' : 'text-slate-600 hover:text-indigo-700 hover:bg-slate-50'
+    }`;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -16,7 +53,15 @@ export default function Layout() {
           <Link to="/" className="flex items-center gap-2 no-underline">
             <span className="text-2xl font-bold text-slate-800">🏠 Property<span className="text-indigo-600">Hub</span></span>
           </Link>
-          
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleBrokerPortalClick}
+              className="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2"
+            >
+              <i className="fas fa-user-tie"></i>
+              <span>{currentUser ? 'Dashboard' : 'Broker Portal'}</span>
+            </button>
+          </div>
         </div>
         <nav className="max-w-7xl mx-auto px-4 pb-2 hidden md:flex gap-1">
           <NavLink to="/" className={linkClass} end>Home</NavLink>
@@ -25,7 +70,9 @@ export default function Layout() {
         </nav>
       </header>
 
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1">
+        <Outlet />
+      </main>
 
       <footer className="bg-slate-900 text-slate-300 mt-12">
         <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
@@ -54,7 +101,6 @@ export default function Layout() {
         </div>
       </footer>
 
-      {/* AI Chatbot */}
       <Chatbot />
     </div>
   );
