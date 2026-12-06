@@ -1,189 +1,170 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { fetchMyListings, fetchMyLeads, getWalletBalance, type Property, type Lead } from '../lib/api';
-import DashboardToolbar from '../components/DashboardToolbar';
+import {
+  boostBroker, deleteProperty, fetchMyLeads, fetchMyListings,
+  getWalletBalance, setPaused, type Lead, type Property
+} from '../lib/api';
 import PropertyCard from '../components/PropertyCard';
-import AddPropertyForm from '../components/AddPropertyForm';
+import DashboardToolbar from '../components/DashboardToolbar';
+import AddPropertyModal from '../components/AddPropertyModal';
 import EditPropertyModal from '../components/EditPropertyModal';
 import VerificationPanel from '../components/VerificationPanel';
 import LeadsPanel from '../components/LeadsPanel';
 import ProfileForm from '../components/ProfileForm';
+import TopUpModal from '../components/TopUpModal';
 import OnboardingView from '../components/OnboardingView';
 
 export default function BrokerDashboardPage() {
   const navigate = useNavigate();
-  const [session, setSession] = useState<any>(null);
+  const [user, setUser] = useState<any>(null);
   const [ready, setReady] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(0);
-  const [myProperties, setMyProperties] = useState<Property[]>([]);
-  const [myLeads, setMyLeads] = useState<Lead[]>([]);
-  const [loadingProps, setLoadingProps] = useState(true);
-  const [loadingLeads, setLoadingLeads] = useState(false);
-
-  const [showAddProperty, setShowAddProperty] = useState(false);
-  const [showVerification, setShowVerification] = useState(false);
-  const [showLeads, setShowLeads] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-
-  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [rows, setRows] = useState<Property[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [wallet, setWallet] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [panel, setPanel] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Property | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [topUp, setTopUp] = useState(false);
+  const [onboarding, setOnboarding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
+    let alive = true;
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setReady(true);
-      if (!data.session) navigate('/broker');
+      if (!alive) return;
+      if (!data.session) { navigate('/broker', { replace: true }); return; }
+      setUser(data.session.user); setReady(true);
+      try { if (!localStorage.getItem('ph_onboarding_seen_' + data.session.user.id)) setOnboarding(true); } catch {}
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-      if (!s) navigate('/broker');
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (!s) navigate('/broker', { replace: true });
+      else setUser(s.user);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [navigate]);
 
-  const loadWallet = useCallback(async () => {
-    if (!session?.user?.id) return;
-    const balance = await getWalletBalance(session.user.id);
-    setWalletBalance(balance);
-  }, [session]);
-
-  const loadProperties = useCallback(async () => {
-    if (!session?.user?.id) return;
-    setLoadingProps(true);
-    const props = await fetchMyListings(session.user.id);
-    setMyProperties(props);
-    setLoadingProps(false);
-  }, [session]);
-
-  const loadLeads = useCallback(async () => {
-    if (!session?.user?.id) return;
-    setLoadingLeads(true);
-    const leads = await fetchMyLeads();
-    setMyLeads(leads);
-    setLoadingLeads(false);
-  }, [session]);
+  const load = useCallback(async () => {
+    if (!user?.id) return;
+    const [p, l, w] = await Promise.all([fetchMyListings(user.id), fetchMyLeads(user.id), getWalletBalance(user.id)]);
+    setRows(p); setLeads(l); setWallet(w); setLoading(false);
+  }, [user]);
 
   useEffect(() => {
-    if (session?.user?.id) {
-      loadWallet();
-      loadProperties();
-      loadLeads();
-      const seen = localStorage.getItem('ph_onboarding_seen_' + session.user.id);
-      if (!seen) setShowOnboarding(true);
-    }
-  }, [session, loadWallet, loadProperties, loadLeads]);
-
-  useEffect(() => {
-    if (!session?.user?.id) return;
-    const channel = supabase
-      .channel('dashboard-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'properties' }, () => { loadProperties(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_requests' }, () => { loadLeads(); })
+    if (!user?.id) return;
+    load();
+    const ch = supabase.channel('dash-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'properties' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_requests' }, load)
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [session, loadProperties, loadLeads]);
+    return () => { supabase.removeChannel(ch); };
+  }, [user, load]);
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    navigate('/broker');
+  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 3200); };
+
+  const pause = async (p: Property) => {
+    setError(null);
+    const { } = {} as any;
+    try { await setPaused(p.id, !p.is_paused); flash(p.is_paused ? 'Listing resumed' : 'Listing paused'); load(); }
+    catch (err: any) { setError(err?.message || 'Could not change the listing state.'); }
   };
 
-  const handlePause = async (propertyId: string, currentPaused: boolean) => {
-    if (!confirm(currentPaused ? 'Resume this property?' : 'Pause this property?')) return;
-    try {
-      const { error } = await supabase.from('properties').update({ is_paused: !currentPaused }).eq('id', propertyId);
-      if (error) throw error;
-      await loadProperties();
-    } catch (e: any) { alert('Error: ' + e.message); }
+  const remove = async (p: Property) => {
+    if (!confirm(`Delete "${p.title}" permanently?`)) return;
+    setError(null);
+    try { await deleteProperty(p.id); flash('Listing deleted'); load(); }
+    catch (err: any) { setError(err?.message || 'Could not delete the listing.'); }
   };
 
-  const handleDelete = async (propertyId: string) => {
-    if (!confirm('Delete this property permanently?')) return;
-    try {
-      const { error } = await supabase.from('properties').delete().eq('id', propertyId);
-      if (error) throw error;
-      await loadProperties();
-    } catch (e: any) { alert('Error: ' + e.message); }
+  const boost = async () => {
+    setError(null);
+    try { await boostBroker(user.id); flash('Boosted — your listings now rank higher'); load(); }
+    catch (err: any) { setError(err?.message || 'Could not boost right now.'); }
   };
 
-  const handleBoost = async () => {
-    if (!session?.user?.id) return;
-    try {
-      const { error } = await supabase.rpc('increment_lead_score', { broker_id: session.user.id, amount: 5 });
-      if (error) throw error;
-      alert('🚀 Boosted! Your listings will rank higher.');
-    } catch (e: any) { alert('Error: ' + e.message); }
+  const finishOnboarding = () => {
+    try { localStorage.setItem('ph_onboarding_seen_' + user.id, '1'); } catch {}
+    setOnboarding(false);
   };
 
-  const handleOnboardingDone = () => {
-    if (session?.user?.id) localStorage.setItem('ph_onboarding_seen_' + session.user.id, '1');
-    setShowOnboarding(false);
-  };
+  if (!ready || !user) return (
+    <div className="min-h-[60vh] grid place-items-center">
+      <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-indigo-600 animate-spin" />
+    </div>
+  );
 
-  if (!ready) return <div className="max-w-5xl mx-auto px-4 py-12 text-center">Loading dashboard...</div>;
-  if (!session) return null;
-  if (showOnboarding) return <OnboardingView onDone={handleOnboardingDone} onSkip={handleOnboardingDone} />;
+  if (onboarding) return <OnboardingView onDone={finishOnboarding} onSkip={finishOnboarding} />;
+
+  const pending = leads.filter(l => l.status === 'pending').length;
 
   return (
     <>
-      <Helmet><title>Broker Dashboard | Property Hub Uganda</title></Helmet>
+      <Helmet><title>Broker dashboard | Property Hub Uganda</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-slate-900">📋 My Properties</h2>
-          <button onClick={handleSignOut} className="text-sm text-red-500 font-medium hover:underline">
-            <i className="fas fa-sign-out-alt mr-1" />Sign Out
-          </button>
+        <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">My properties</h1>
+            <p className="text-sm text-slate-500 num">{rows.length} listing{rows.length === 1 ? '' : 's'} · {pending} lead{pending === 1 ? '' : 's'} awaiting your decision</p>
+          </div>
+          <button onClick={async () => { await supabase.auth.signOut(); navigate('/broker'); }}
+            className="text-sm font-semibold text-rose-500 hover:underline"><i className="fas fa-power-off mr-1" />Sign out</button>
         </div>
 
+        {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-sm"><i className="fas fa-circle-exclamation mr-2" />{error}</div>}
+        {toast && <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-sm"><i className="fas fa-circle-check mr-2" />{toast}</div>}
+
         <DashboardToolbar
-          walletBalance={walletBalance}
-          onRefreshWallet={loadWallet}
-          onEditProfile={() => { setShowProfile(!showProfile); setShowAddProperty(false); setShowVerification(false); setShowLeads(false); }}
-          onAddProperty={() => { setShowAddProperty(!showAddProperty); setShowProfile(false); setShowVerification(false); setShowLeads(false); }}
-          onVerification={() => { setShowVerification(!showVerification); setShowProfile(false); setShowAddProperty(false); setShowLeads(false); }}
-          onLeads={() => { setShowLeads(!showLeads); setShowProfile(false); setShowAddProperty(false); setShowVerification(false); }}
-          onHelp={() => setShowOnboarding(true)}
-          onTopUp={() => document.getElementById('topup-modal-trigger')?.click()}
+          wallet={wallet} active={panel}
+          onPanel={p => setPanel(cur => cur === p ? null : p)}
+          onRefresh={load} onHelp={() => setOnboarding(true)} onTopUp={() => setTopUp(true)}
         />
 
-        {showProfile && <ProfileForm userId={session.user.id} onClose={() => setShowProfile(false)} />}
-        {showAddProperty && <AddPropertyForm userId={session.user.id} walletBalance={walletBalance} onSuccess={() => { setShowAddProperty(false); loadProperties(); loadWallet(); }} onClose={() => setShowAddProperty(false)} />}
-        {showVerification && <VerificationPanel properties={myProperties} walletBalance={walletBalance} onSuccess={() => { loadProperties(); loadWallet(); }} onClose={() => setShowVerification(false)} />}
-        {showLeads && <LeadsPanel leads={myLeads} loading={loadingLeads} walletBalance={walletBalance} onRefresh={loadLeads} onUnlock={async () => { await loadLeads(); await loadWallet(); }} onClose={() => setShowLeads(false)} />}
-
-        <h3 className="font-semibold text-slate-800 mb-4 mt-6">Your Listings ({myProperties.length})</h3>
-
-        {loadingProps ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => <div key={i} className="bg-white rounded-2xl border border-slate-200 h-80 animate-pulse" />)}
+        {panel === 'profile' && <ProfileForm userId={user.id} onClose={() => setPanel(null)} />}
+        {panel === 'verify' && <VerificationPanel properties={rows} userId={user.id} onSuccess={() => { load(); flash('Verification submitted'); }} onClose={() => setPanel(null)} />}
+        {panel === 'leads' && <LeadsPanel leads={leads} userId={user.id} wallet={wallet} onRefresh={load} onClose={() => setPanel(null)} />}
+        {panel === 'add' && (
+          <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-5 mb-6 flex items-center justify-between gap-4 flex-wrap">
+            <p className="text-sm text-indigo-900 font-semibold">Add a listing with a specific title, the price, the area and 2–3 photos.</p>
+            <button onClick={() => { setAdding(true); setPanel(null); }} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl">Open the form</button>
           </div>
-        ) : myProperties.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-            <i className="fas fa-house-circle-xmark text-5xl text-slate-300 mb-4"></i>
-            <h3 className="font-semibold text-slate-800 text-lg">No properties yet</h3>
-            <p className="text-slate-500 text-sm mt-2">Click "Add Property" above to list your first space.</p>
+        )}
+
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[0, 1, 2].map(i => <div key={i} className="bg-white rounded-2xl border border-slate-200 h-80 animate-pulse" />)}
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-14 text-center">
+            <i className="fas fa-house-circle-plus text-4xl text-slate-300 block mb-4" />
+            <h2 className="font-bold text-slate-800 text-lg">No listings yet</h2>
+            <p className="text-slate-500 text-sm mt-2 mb-6">Brokers with two or more listings receive four times more serious enquiries.</p>
+            <button onClick={() => setAdding(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl">Add your first property</button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {myProperties.map(p => (
-              <PropertyCard
-                key={p.id} property={p} showDashboardMode={true}
-                onEdit={() => setEditingProperty(p)}
-                onBoost={handleBoost}
-                onPause={() => handlePause(p.id, p.is_paused)}
-                onDelete={() => handleDelete(p.id)}
-                onRequestVerification={() => { setShowVerification(true); setShowAddProperty(false); setShowProfile(false); setShowLeads(false); }}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {rows.map(p => (
+              <PropertyCard key={p.id} property={p} dashboard
+                onEdit={() => setEditing(p)}
+                onPause={() => pause(p)}
+                onDelete={() => remove(p)}
+                onBoost={boost}
+                onVerify={() => setPanel('verify')}
               />
             ))}
           </div>
         )}
       </div>
 
-      {editingProperty && (
-        <EditPropertyModal property={editingProperty} onClose={() => setEditingProperty(null)} onSuccess={() => { setEditingProperty(null); loadProperties(); }} />
-      )}
+      <AddPropertyModal open={adding} onClose={() => setAdding(false)} userId={user.id}
+        onSuccess={() => { setAdding(false); load(); flash('Submitted for free verification'); }} />
+      <EditPropertyModal property={editing} onClose={() => setEditing(null)}
+        onSuccess={() => { setEditing(null); load(); flash('Listing updated'); }} />
+      <TopUpModal open={topUp} onClose={() => setTopUp(false)} userId={user.id}
+        onSuccess={() => { setTopUp(false); load(); flash('Wallet topped up'); }} />
     </>
   );
 }
