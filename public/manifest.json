@@ -1,10 +1,10 @@
 {
-  "name": "Property Hub Uganda",
-  "short_name": "PropertyHub",
-  "description": "Manage your properties, leads, and wallet on the go.",
-  "start_url": "/dashboard",
+  "name": "Property Hub Admin",
+  "short_name": "PH Admin",
+  "description": "Internal administration dashboard for Property Hub Uganda.",
+  "start_url": "/admin.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#0f172a",
   "theme_color": "#4f46e5",
   "orientation": "portrait",
   "icons": [
