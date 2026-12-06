@@ -54,6 +54,22 @@
     .how-step .step-icon { font-size: 1.75rem; color: #4f46e5; margin: .5rem 0 .5rem; }
     .how-step h3 { font-size: .95rem; font-weight: 700; color: #1e293b; margin-bottom: .35rem; }
     .how-step p { font-size: .8rem; color: #64748b; line-height: 1.5; }
+    
+    /* Signup Form Styles */
+    .signup-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+    .signup-wrap h2 { font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: .5rem; text-align: center; }
+    .signup-wrap .sub { font-size: .9rem; color: #64748b; margin-bottom: 1.5rem; text-align: center; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: .75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .3rem; }
+    .field input { width: 100%; padding: .75rem 1rem; border: 1px solid #e2e8f0; border-radius: .65rem; font-size: .95rem; font-family: inherit; }
+    .field input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: .75rem 1rem; border-radius: .65rem; font-size: .85rem; margin-bottom: 1rem; display: none; }
+    .error-box.active { display: block; }
+    .cta-btn { display: block; width: 100%; padding: 1rem 1.5rem; background: #4f46e5; color: #fff; border: none; border-radius: .85rem; font-size: 1rem; font-weight: 700; cursor: pointer; transition: .15s; text-decoration: none; text-align: center; font-family: inherit; }
+    .cta-btn:hover { background: #4338ca; }
+    .cta-note { font-size: .75rem; color: #94a3b8; text-align: center; margin-top: .75rem; }
+    .cta-note a { color: #4f46e5; text-decoration: underline; }
+
     .calc-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 2rem; }
     .calc-wrap h3 { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: .35rem; }
     .calc-wrap p.calc-desc { font-size: .85rem; color: #64748b; margin-bottom: 1rem; }
@@ -71,43 +87,13 @@
     .verif-box p { font-size: .875rem; color: #4338ca; line-height: 1.6; }
     .verif-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
     .verif-badge { display: inline-flex; align-items: center; gap: .35rem; background: #fff; border: 1px solid #c7d2fe; color: #4338ca; padding: .35rem .75rem; border-radius: 9999px; font-size: .75rem; font-weight: 600; }
-    .quiz-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 2rem; }
-    .quiz-progress { display: flex; gap: .35rem; margin-bottom: 1.25rem; }
-    .quiz-progress span { flex: 1; height: 4px; border-radius: 2px; background: #e2e8f0; transition: .3s; }
-    .quiz-progress span.active { background: #4f46e5; }
-    .quiz-step { display: none; }
-    .quiz-step.active { display: block; }
-    .quiz-step h2 { font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: .4rem; }
-    .quiz-step .quiz-desc { font-size: .85rem; color: #64748b; margin-bottom: 1.25rem; }
-    .choice { display: block; width: 100%; text-align: left; padding: .85rem 1rem; margin-bottom: .5rem; background: #fff; border: 2px solid #e2e8f0; border-radius: .65rem; font-size: .9rem; font-weight: 500; color: #1e293b; cursor: pointer; transition: .15s; font-family: inherit; }
-    .choice:hover { border-color: #a5b4fc; background: #f5f3ff; }
-    .choice.selected { border-color: #4f46e5; background: #eef2ff; color: #4338ca; font-weight: 600; }
-    .result-wrap { display: none; }
-    .result-wrap.active { display: block; }
-    .score-display { text-align: center; padding: 1.5rem 0 1.25rem; }
-    .score-circle { width: 6rem; height: 6rem; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #4338ca); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(79,70,229,.35); }
-    .score-label { font-size: .85rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
-    .score-title { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: .5rem; }
-    .score-message { font-size: .95rem; color: #475569; max-width: 480px; margin: 0 auto; }
-    .plan-preview { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: .85rem; padding: 1rem 1.25rem; margin: 1.5rem 0; text-align: left; position: relative; overflow: hidden; }
-    .plan-preview::after { content: '🔒 Unlock with free account'; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(248,250,252,0) 0%, rgba(248,250,252,0.95) 60%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1rem; font-size: .85rem; font-weight: 700; color: #4f46e5; }
-    .plan-preview h4 { font-size: .8rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: .5rem; }
-    .plan-preview ul { list-style: none; margin: 0; }
-    .plan-preview li { font-size: .85rem; color: #475569; padding: .35rem 0; display: flex; gap: .5rem; align-items: flex-start; }
-    .plan-preview li i { color: #10b981; margin-top: .15rem; }
-    .cta-btn { display: block; width: 100%; padding: 1rem 1.5rem; background: #4f46e5; color: #fff; border: none; border-radius: .85rem; font-size: 1rem; font-weight: 700; cursor: pointer; transition: .15s; text-decoration: none; text-align: center; font-family: inherit; }
-    .cta-btn:hover { background: #4338ca; }
-    .cta-note { font-size: .75rem; color: #94a3b8; text-align: center; margin-top: .75rem; }
-    .signup-wrap { display: none; }
-    .signup-wrap.active { display: block; }
-    .field { margin-bottom: 1rem; }
-    .field label { display: block; font-size: .75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .3rem; }
-    .field input { width: 100%; padding: .75rem 1rem; border: 1px solid #e2e8f0; border-radius: .65rem; font-size: .95rem; font-family: inherit; }
-    .field input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
-    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: .75rem 1rem; border-radius: .65rem; font-size: .85rem; margin-bottom: 1rem; display: none; }
-    .error-box.active { display: block; }
-    .back-link { background: none; border: none; color: #64748b; font-size: .85rem; cursor: pointer; padding: .5rem 0; text-decoration: underline; font-family: inherit; }
-    .back-link:hover { color: #4f46e5; }
+    .testimonials { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2rem; }
+    @media (min-width: 640px) { .testimonials { grid-template-columns: 1fr 1fr; } }
+    .testimonial { background: #fff; border: 1px solid #e2e8f0; border-radius: .85rem; padding: 1.25rem; position: relative; }
+    .testimonial .quote { font-size: .9rem; color: #334155; line-height: 1.6; font-style: italic; margin-bottom: .75rem; }
+    .testimonial .author { font-size: .8rem; font-weight: 700; color: #1e293b; }
+    .testimonial .role { font-size: .75rem; color: #64748b; }
+    .testimonial .stars-row { color: #f59e0b; font-size: .8rem; margin-bottom: .5rem; }
     .faq-section { padding: 2rem 0; }
     .faq-section h2 { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; text-align: center; }
     .faq-item { background: #fff; border: 1px solid #e2e8f0; border-radius: .65rem; margin-bottom: .5rem; overflow: hidden; }
@@ -128,6 +114,7 @@
   </style>
 </head>
 <body>
+
 <header class="header">
   <div class="container header-inner">
     <a href="/" class="logo">🏠 Property<span>Hub</span></a>
@@ -137,9 +124,9 @@
 
 <main class="container">
   <section class="hero">
-    <div class="hero-badge"><i class="fas fa-bolt"></i> FREE TO JOIN · 60-SECOND QUIZ</div>
-    <h1>Get Serious Property Leads in Uganda — Without Paying Upfront</h1>
-    <p>Are you losing buyers to scammy brokers? Find out your Broker Readiness Score in 60 seconds. List 2 properties free. Only pay for leads you unlock.</p>
+    <div class="hero-badge"><i class="fas fa-bolt"></i> FREE TO JOIN · LIST 2 PROPERTIES FREE</div>
+    <h1>Get Serious Property Leads in Uganda</h1>
+    <p>Stop losing buyers to scammy brokers. List your properties for free, get a verified badge, and only pay a small fee when you unlock a serious, pre-qualified lead.</p>
     <div class="hero-stats">
       <div class="stat"><div class="num">0%</div><div class="lbl">Listing fee</div></div>
       <div class="stat"><div class="num">100%</div><div class="lbl">Verified leads</div></div>
@@ -148,30 +135,118 @@
   </section>
 
   <section class="value-grid">
-    <div class="value-card"><div class="icon"><i class="fas fa-shield-alt"></i></div><div><h3>Verified badge</h3><p>Stand out with a green tick that says "reviewed by our team."</p></div></div>
-    <div class="value-card"><div class="icon"><i class="fas fa-star"></i></div><div><h3>Trusted ranking</h3><p>Good reviews push your listings to the top of search.</p></div></div>
-    <div class="value-card"><div class="icon"><i class="fas fa-users"></i></div><div><h3>Serious leads only</h3><p>Visitors fill a quiz before contacting you — no time-wasters.</p></div></div>
-    <div class="value-card"><div class="icon"><i class="fas fa-lock"></i></div><div><h3>Your data protected</h3><p>Contact info stays hidden until you approve the lead.</p></div></div>
+    <div class="value-card">
+      <div class="icon"><i class="fas fa-shield-alt"></i></div>
+      <div><h3>Verified badge</h3><p>Stand out with a green tick that says "reviewed by our team."</p></div>
+    </div>
+    <div class="value-card">
+      <div class="icon"><i class="fas fa-star"></i></div>
+      <div><h3>Trusted ranking</h3><p>Good reviews push your listings to the top of search.</p></div>
+    </div>
+    <div class="value-card">
+      <div class="icon"><i class="fas fa-users"></i></div>
+      <div><h3>Serious leads only</h3><p>Visitors fill a quiz before contacting you — no time-wasters.</p></div>
+    </div>
+    <div class="value-card">
+      <div class="icon"><i class="fas fa-lock"></i></div>
+      <div><h3>Your data protected</h3><p>Contact info stays hidden until you approve the lead.</p></div>
+    </div>
   </section>
 
-  <div class="section-heading"><h2>How it works</h2><p>From signup to your first serious lead in 7 days</p></div>
+  <div class="section-heading">
+    <h2>How it works</h2>
+    <p>From signup to your first serious lead in 7 days</p>
+  </div>
+
   <section class="how-grid">
-    <div class="how-step"><div class="step-num">1</div><div class="step-icon"><i class="fas fa-plus-circle"></i></div><h3>List 2 properties</h3><p>Free. Add title, price, area, and 2–3 photos per property. Takes 10 minutes.</p></div>
-    <div class="how-step"><div class="step-num">2</div><div class="step-icon"><i class="fas fa-shield-alt"></i></div><h3>Get verified</h3><p>Submit landlord details. Verified listings rank 3× higher and get the green badge.</p></div>
-    <div class="how-step"><div class="step-num">3</div><div class="step-icon"><i class="fas fa-unlock"></i></div><h3>Unlock serious leads</h3><p>Get SMS + email alerts. Pay a small fee only to see contact details of buyers you want to serve.</p></div>
+    <div class="how-step">
+      <div class="step-num">1</div>
+      <div class="step-icon"><i class="fas fa-plus-circle"></i></div>
+      <h3>List 2 properties</h3>
+      <p>Free. Add title, price, area, and 2–3 photos per property. Takes 10 minutes.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">2</div>
+      <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+      <h3>Get verified</h3>
+      <p>Submit landlord details. Verified listings rank 3× higher and get the green badge.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">3</div>
+      <div class="step-icon"><i class="fas fa-unlock"></i></div>
+      <h3>Unlock serious leads</h3>
+      <p>Get SMS + email alerts. Pay only to see contact details of buyers you want to serve.</p>
+    </div>
+  </section>
+
+  <!-- DIRECT SIGNUP FORM -->
+  <section class="signup-wrap" id="signup-form">
+    <h2>Create your free broker account</h2>
+    <p class="sub">You're 2 minutes away from your first verified listing.</p>
+    <div class="error-box" id="signupError"></div>
+    <form id="signupForm">
+      <div class="field">
+        <label>Business Name *</label>
+        <input type="text" id="bizName" required placeholder="e.g. Sarah's Property Services" autocomplete="organization" />
+      </div>
+      <div class="field">
+        <label>Email Address *</label>
+        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>WhatsApp Phone *</label>
+        <input type="tel" id="phone" required placeholder="0771234567" autocomplete="tel" />
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <input type="password" id="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+      </div>
+      <button type="submit" class="cta-btn" id="createAccountBtn">Create Free Account & List Properties →</button>
+      <p class="cta-note">By creating an account you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
+    </form>
+  </section>
+
+  <section class="success-wrap" id="successSection">
+    <div class="emoji">🎉</div>
+    <h2>Welcome aboard!</h2>
+    <p>Redirecting you to your dashboard to list your first 2 properties…</p>
+    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:.85rem;padding:1rem;text-align:left;font-size:.9rem;color:#065f46;max-width:400px;margin:0 auto;">
+      <p style="font-weight:700;margin-bottom:.5rem;">✅ Your account has been created</p>
+      <p>📧 Check your email to confirm your account (check spam too).</p>
+      <p style="margin-top:.5rem;">Once confirmed, sign in and list 2 properties to activate your account.</p>
+    </div>
   </section>
 
   <section class="calc-wrap">
     <h3><i class="fas fa-calculator" style="color:#4f46e5;"></i> What will a lead cost me?</h3>
     <p class="calc-desc">Enter your property price to see exact lead unlock fees. No surprises.</p>
     <div class="calc-input-row">
-      <div><label for="calcPrice">Property price (UGX)</label><input type="number" id="calcPrice" value="500000" min="0" step="50000" /></div>
-      <div><label for="calcType">Property type</label><select id="calcType"><option value="rental">Rental</option><option value="property">For sale</option><option value="guesthouse">Guesthouse</option></select></div>
+      <div>
+        <label for="calcPrice">Property price (UGX)</label>
+        <input type="number" id="calcPrice" value="500000" min="0" step="50000" />
+      </div>
+      <div>
+        <label for="calcType">Property type</label>
+        <select id="calcType">
+          <option value="rental">Rental</option>
+          <option value="property">For sale</option>
+          <option value="guesthouse">Guesthouse</option>
+        </select>
+      </div>
     </div>
     <div class="calc-result">
-      <div class="item"><div class="lbl">🔥 Hot lead</div><div class="val" id="calcHot">5,000</div></div>
-      <div class="item"><div class="lbl">🌤 Warm lead</div><div class="val" id="calcWarm">3,250</div></div>
-      <div class="item"><div class="lbl">❄ Cold lead</div><div class="val" id="calcCold">1,750</div></div>
+      <div class="item">
+        <div class="lbl">🔥 Hot lead</div>
+        <div class="val" id="calcHot">5,000</div>
+      </div>
+      <div class="item">
+        <div class="lbl">🌤 Warm lead</div>
+        <div class="val" id="calcWarm">3,250</div>
+      </div>
+      <div class="item">
+        <div class="lbl">❄ Cold lead</div>
+        <div class="val" id="calcCold">1,750</div>
+      </div>
     </div>
     <p class="calc-note">UGX per lead · One-time fee · No monthly costs</p>
   </section>
@@ -186,103 +261,63 @@
     </div>
   </section>
 
-  <div class="section-heading"><h2>Find out your Broker Readiness Score</h2><p>3 questions · 60 seconds · personalized growth plan</p></div>
+  <div class="section-heading">
+    <h2>Trusted by brokers across Kampala</h2>
+    <p>Real results from real brokers on Property Hub</p>
+  </div>
 
-  <section class="quiz-wrap" id="quizSection">
-    <div class="quiz-progress"><span class="active" id="p1"></span><span id="p2"></span><span id="p3"></span></div>
-    <div class="quiz-step active" id="q1">
-      <h2>1. How many properties do you currently have available?</h2>
-      <p class="quiz-desc">Rentals, sales, guesthouses — count them all.</p>
-      <button class="choice" data-q="q1" data-val="0">None yet (I'm just getting started)</button>
-      <button class="choice" data-q="q1" data-val="1">1 property</button>
-      <button class="choice" data-q="q1" data-val="3">2–5 properties</button>
-      <button class="choice" data-q="q1" data-val="4">6 or more properties</button>
+  <section class="testimonials">
+    <div class="testimonial">
+      <div class="stars-row">★★★★★</div>
+      <p class="quote">"I got 3 serious tenants for my Naalya apartments in the first month. The verified badge alone made people trust me more."</p>
+      <div class="author">Sarah N.</div>
+      <div class="role">Residential Broker · Kampala</div>
     </div>
-    <div class="quiz-step" id="q2">
-      <h2>2. Where do you currently advertise?</h2>
-      <p class="quiz-desc">Be honest — this helps us personalize your plan.</p>
-      <button class="choice" data-q="q2" data-val="0">Nowhere specific right now</button>
-      <button class="choice" data-q="q2" data-val="1">WhatsApp status & groups only</button>
-      <button class="choice" data-q="q2" data-val="2">Facebook / Instagram</button>
-      <button class="choice" data-q="q2" data-val="3">Other property portals + social</button>
-    </div>
-    <div class="quiz-step" id="q3">
-      <h2>3. What's your biggest challenge right now?</h2>
-      <p class="quiz-desc">This shapes the recommendations we'll send you.</p>
-      <button class="choice" data-q="q3" data-val="1">I'm not getting enough serious leads</button>
-      <button class="choice" data-q="q3" data-val="2">Too many time-wasters</button>
-      <button class="choice" data-q="q3" data-val="2">I can't stand out from scammers</button>
-      <button class="choice" data-q="q3" data-val="3">I just need more visibility</button>
-    </div>
-  </section>
-
-  <section class="result-wrap" id="resultSection">
-    <div class="score-display">
-      <div class="score-circle" id="scoreCircle">0</div>
-      <div class="score-label">Broker Readiness Score</div>
-      <h2 class="score-title" id="scoreTitle">Calculating…</h2>
-      <p class="score-message" id="scoreMessage"></p>
-    </div>
-    <div class="plan-preview">
-      <h4><i class="fas fa-lightbulb"></i> Your Personalized Growth Plan</h4>
-      <ul id="planItems">
-        <li><i class="fas fa-check-circle"></i> Get verified within 24 hours</li>
-        <li><i class="fas fa-check-circle"></i> List your 2 best properties first</li>
-        <li><i class="fas fa-check-circle"></i> Collect 10 reviews to earn Trusted badge</li>
-        <li><i class="fas fa-check-circle"></i> Rank above unverified brokers in search</li>
-        <li><i class="fas fa-check-circle"></i> Receive your first serious lead within 7 days</li>
-      </ul>
-    </div>
-    <button class="cta-btn" id="startSignupBtn">Create Free Account to Activate →</button>
-    <p class="cta-note">No credit card. No listing fee. List 2 properties to activate.</p>
-    <div style="text-align:center;margin-top:1rem;"><button class="back-link" id="retakeBtn">← Retake quiz</button></div>
-    <div class="signup-wrap quiz-wrap" id="signupSection" style="margin-top: 2rem;">
-      <h2 style="font-size:1.35rem;font-weight:800;color:#0f172a;margin-bottom:.5rem;">Create your free broker account</h2>
-      <p style="font-size:.9rem;color:#64748b;margin-bottom:1.5rem;">You're 2 minutes away from your first verified listing.</p>
-      <div class="error-box" id="signupError"></div>
-      <form id="signupForm">
-        <div class="field"><label>Business Name *</label><input type="text" id="bizName" required placeholder="e.g. Sarah's Property Services" /></div>
-        <div class="field"><label>Email Address *</label><input type="email" id="email" required placeholder="you@example.com" /></div>
-        <div class="field"><label>WhatsApp Phone *</label><input type="tel" id="phone" required placeholder="0771234567" /></div>
-        <div class="field"><label>Password *</label><input type="password" id="password" required minlength="6" placeholder="At least 6 characters" /></div>
-        <button type="submit" class="cta-btn" id="createAccountBtn">Create Account →</button>
-        <p class="cta-note">By creating an account you agree to our <a href="/terms.html" style="color:#4f46e5;">Terms</a> and <a href="/privacy.html" style="color:#4f46e5;">Privacy Policy</a>.</p>
-        <div style="text-align:center;margin-top:1rem;"><button type="button" class="back-link" id="backToResultBtn">← Back to your score</button></div>
-      </form>
-    </div>
-  </section>
-
-  <section class="success-wrap quiz-wrap" id="successSection">
-    <div class="emoji">🎉</div>
-    <h2>Welcome aboard!</h2>
-    <p>Redirecting you to your dashboard to list your first 2 properties…</p>
-    <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:.85rem;padding:1rem;text-align:left;font-size:.9rem;color:#065f46;max-width:400px;margin:0 auto;">
-      <p style="font-weight:700;margin-bottom:.5rem;">✅ Your account has been created</p>
-      <p>📧 Check your email to confirm your account (check spam too).</p>
-      <p style="margin-top:.5rem;">Once confirmed, sign in and list 2 properties to activate your account.</p>
+    <div class="testimonial">
+      <div class="stars-row">★★★★★</div>
+      <p class="quote">"The lead unlock system is genius. I only pay for buyers who are actually ready. No more time-wasters calling me about properties I don't have."</p>
+      <div class="author">David M.</div>
+      <div class="role">Property Agent · Ntinda</div>
     </div>
   </section>
 
   <section class="faq-section">
     <h2>Common questions</h2>
-    <details class="faq-item"><summary>How do brokers get leads on Property Hub Uganda?</summary><p>When a visitor is interested in your listing, they fill a short qualifying quiz. You receive an SMS and email with their first name and lead score. You can unlock their full contact details (name, WhatsApp, email) by paying a small lead fee from your wallet. First broker to unlock wins the lead.</p></details>
-    <details class="faq-item"><summary>Is it really free to list properties?</summary><p>Yes. Creating a broker account and listing your first 2 properties is completely free. You only pay small fees when you choose to verify a listing or unlock a qualified lead. No monthly subscription, no listing fees, no hidden charges.</p></details>
-    <details class="faq-item"><summary>Why do I need to list 2 properties?</summary><p>Brokers with 2 or more listings are 4× more likely to receive serious buyer interest. Requiring 2 properties ensures every broker on the platform has real, active inventory — which benefits everyone, especially you. Listing 2 properties takes about 10 minutes.</p></details>
-    <details class="faq-item"><summary>How much does a lead cost in Kampala?</summary><p>Lead unlock fees range from 1,750 UGX for cold leads to about 5,000+ UGX for hot leads, based on property price. For a 500,000 UGX rental, a hot lead costs about 5,000 UGX to unlock. For guesthouses, it's 4% of the property price.</p></details>
-    <details class="faq-item"><summary>Can I pause or delete my listings anytime?</summary><p>Yes. From your dashboard you can pause any listing (hides it from search without deleting it) or remove it entirely. There are no lock-in periods or cancellation fees.</p></details>
+    <details class="faq-item">
+      <summary>How do brokers get leads on Property Hub Uganda?</summary>
+      <p>When a visitor is interested in your listing, they fill a short qualifying quiz. You receive an SMS and email with their first name and lead score. You can unlock their full contact details (name, WhatsApp, email) by paying a small lead fee from your wallet. First broker to unlock wins the lead.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is it really free to list properties?</summary>
+      <p>Yes. Creating a broker account and listing your first 2 properties is completely free. You only pay small fees when you choose to verify a listing (5,000 UGX) or unlock a qualified lead (from 1,750 UGX). No monthly subscription, no listing fees, no hidden charges.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Why do I need to list 2 properties?</summary>
+      <p>Brokers with 2 or more listings are 4× more likely to receive serious buyer interest. Requiring 2 properties ensures every broker on the platform has real, active inventory — which benefits everyone, especially you. Listing 2 properties takes about 10 minutes.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How much does a lead cost in Kampala?</summary>
+      <p>Lead unlock fees range from 1,750 UGX for cold leads to about 5,000+ UGX for hot leads, based on property price. For a 500,000 UGX rental, a hot lead costs about 5,000 UGX to unlock. For guesthouses, it's 4% of the property price.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Can I pause or delete my listings anytime?</summary>
+      <p>Yes. From your dashboard you can pause any listing (hides it from search without deleting it) or remove it entirely. There are no lock-in periods or cancellation fees.</p>
+    </details>
   </section>
 
   <section style="background:linear-gradient(135deg,#4f46e5,#4338ca);border-radius:1.25rem;padding:2rem;text-align:center;color:#fff;margin-bottom:2rem;">
     <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem;">Ready to get serious leads?</h2>
     <p style="color:#c7d2fe;margin-bottom:1.25rem;">List 2 properties free. Start receiving qualified buyers within 7 days.</p>
-    <button class="cta-btn" id="bottomSignupBtn" style="background:#fff;color:#4f46e5;max-width:280px;margin:0 auto;">Create Free Account →</button>
+    <a href="#signup-form" class="cta-btn" style="background:#fff;color:#4f46e5;max-width:280px;margin:0 auto;">Create Free Account →</a>
   </section>
+
 </main>
 
 <footer class="footer">
   <div class="footer-links">
     <a href="/">Browse Listings</a>
     <a href="/guides/">Guides</a>
+    <a href="/services/">Services</a>
     <a href="/about.html">About</a>
     <a href="/contact.html">Contact</a>
     <a href="/privacy.html">Privacy</a>
@@ -297,15 +332,10 @@
   'use strict';
   const SUPABASE_URL = 'https://ubkgovgoifgpazkapaxi.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVia2dvdmdvaWZncGF6a2FwYXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTExOTEsImV4cCI6MjEwMzI4NzE5MX0.upcDE6ucde7lsrPfPssWhoK54PNRDW701tkt2H4hP0A';
-  const state = { q1: null, q2: null, q3: null, score: 0 };
 
   function $(id) { return document.getElementById(id); }
-  function show(id) { 
-    document.querySelectorAll('.quiz-step, .result-wrap, .signup-wrap, .success-wrap').forEach(el => el.classList.remove('active')); 
-    $(id).classList.add('active'); 
-  }
-  function updateProgress(n) { ['p1','p2','p3'].forEach((p, i) => $(p).classList.toggle('active', i < n)); }
 
+  // Lead cost calculator
   function updateCalculator() {
     const price = Number($('calcPrice').value) || 0;
     const type = $('calcType').value;
@@ -324,45 +354,7 @@
   $('calcType').addEventListener('change', updateCalculator);
   updateCalculator();
 
-  function bindChoice(stepId, onAnswered) {
-    document.querySelectorAll('#' + stepId + ' .choice').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state[btn.dataset.q] = parseInt(btn.dataset.val, 10);
-        document.querySelectorAll('#' + stepId + ' .choice').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        setTimeout(() => onAnswered(), 200);
-      });
-    });
-  }
-  bindChoice('q1', () => { updateProgress(2); show('q2'); });
-  bindChoice('q2', () => { updateProgress(3); show('q3'); });
-  bindChoice('q3', () => { updateProgress(3); computeAndShowResult(); });
-
-  function computeAndShowResult() {
-    const score = (state.q1 || 0) + (state.q2 || 0) + (state.q3 || 0);
-    state.score = score;
-    $('scoreCircle').textContent = score + '/10';
-    let title, message;
-    if (score <= 3) { title = "You're starting out"; message = "You have the drive but not the visibility. Property Hub gives you a free, trusted platform to build from day one."; }
-    else if (score <= 6) { title = "You have properties — but you're invisible"; message = "The market can't find you. Serious buyers choose brokers they can verify. Property Hub puts you in front of them with a green tick."; }
-    else if (score <= 8) { title = "You're losing winnable leads"; message = "Serious buyers are choosing other brokers — not because your properties are worse, but because those brokers look more trustworthy. Let's fix that."; }
-    else { title = "You're ready to scale"; message = "You have the listings, the experience, and the drive. You just need a platform that markets you as trustworthy."; }
-    $('scoreTitle').textContent = title;
-    $('scoreMessage').textContent = message;
-    show('resultSection');
-    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  $('startSignupBtn').addEventListener('click', () => { show('signupSection'); document.getElementById('signupSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('bottomSignupBtn').addEventListener('click', () => { show('signupSection'); document.getElementById('signupSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('backToResultBtn').addEventListener('click', () => { show('resultSection'); });
-  $('retakeBtn').addEventListener('click', () => {
-    state.q1 = state.q2 = state.q3 = null;
-    document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
-    updateProgress(1); show('q1');
-    document.getElementById('quizSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
+  // Signup logic
   $('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const bizName = $('bizName').value.trim();
@@ -375,17 +367,22 @@
     if (!bizName || !email || !phone || !password) { err.textContent = 'Please fill all fields.'; err.classList.add('active'); return; }
     if (password.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.classList.add('active'); return; }
 
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (cleanPhone.length < 9 || cleanPhone.length > 13) { err.textContent = 'Please enter a valid phone number.'; err.classList.add('active'); return; }
+
     const btn = $('createAccountBtn');
-    btn.disabled = true; btn.textContent = 'Creating account…';
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
 
     try {
       if (!window.supabase) throw new Error('Supabase not loaded. Refresh the page.');
       const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       const { data, error } = await supabaseClient.auth.signUp({
-        email, password,
+        email,
+        password,
         options: {
-          data: { business_name: bizName, phone, account_type: 'broker', source: 'brokers_landing', quiz_score: state.score },
+          data: { business_name: bizName, phone, account_type: 'broker', source: 'brokers_landing' },
           emailRedirectTo: window.location.origin + '/dashboard'
         }
       });
@@ -395,22 +392,33 @@
       const { data: signInData, error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
 
       if (signInError) {
-        show('successSection');
-        btn.disabled = false; btn.textContent = 'Create Account →';
+        $('signupForm').style.display = 'none';
+        $('successSection').classList.add('active');
+        btn.disabled = false;
+        btn.textContent = 'Create Free Account & List Properties →';
         return;
       }
 
       if (signInData.session && signInData.session.user) {
         try { localStorage.setItem('ph_broker_activation_' + signInData.session.user.id, '1'); } catch (_) {}
-        show('successSection');
+        $('signupForm').style.display = 'none';
+        $('successSection').classList.add('active');
         setTimeout(() => { window.location.href = '/dashboard'; }, 1800);
       }
     } catch (e) {
       err.textContent = e.message || 'Signup failed. Please try again.';
       err.classList.add('active');
-      btn.disabled = false; btn.textContent = 'Create Account →';
+      btn.disabled = false;
+      btn.textContent = 'Create Free Account & List Properties →';
     }
   });
+
+  // Handle anchor scroll smoothly
+  if (window.location.hash === '#signup-form') {
+    setTimeout(() => {
+      $('signup-form').scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  }
 })();
 </script>
 </body>
