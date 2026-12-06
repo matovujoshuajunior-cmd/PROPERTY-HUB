@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-export const VERIFICATION_FEE = 5000;
+export const VERIFICATION_FEE = 0; // NOW COMPLETELY FREE
 
 export const VERIFICATION_FIELDS = {
   property: [
@@ -32,30 +32,15 @@ export async function submitVerificationRequest(
   propertyId: string,
   brokerId: string,
   propertyType: string,
-  formData: Record<string, string>,
-  walletBalance: number
+  formData: Record<string, string>
 ) {
-  if (walletBalance < VERIFICATION_FEE) {
-    throw new Error(`Insufficient wallet balance. Verification costs ${VERIFICATION_FEE.toLocaleString()} UGX.`);
-  }
-
-  const { error: walletError } = await supabase.rpc('deduct_wallet', {
-    p_user_id: brokerId,
-    p_amount: VERIFICATION_FEE,
-    p_type: 'verification_fee',
-    p_reference: propertyId,
-    p_description: 'Property verification fee'
-  });
-
-  if (walletError) throw new Error(walletError.message || 'Wallet deduction failed');
-
   const { data, error } = await supabase
     .from('property_verification_requests')
     .insert({
       property_id: propertyId,
       broker_id: brokerId,
       submitted_data: formData,
-      fee_amount: VERIFICATION_FEE,
+      fee_amount: 0,
       fee_paid: true,
       status: 'pending'
     })
@@ -67,15 +52,4 @@ export async function submitVerificationRequest(
   await supabase.from('properties').update({ verification_status: 'pending' }).eq('id', propertyId);
 
   return data;
-}
-
-export async function getMyVerificationRequests(brokerId: string) {
-  const { data, error } = await supabase
-    .from('property_verification_requests')
-    .select('*, properties(title, property_type, verification_status)')
-    .eq('broker_id', brokerId)
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  return data || [];
 }
