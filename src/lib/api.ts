@@ -1,4 +1,21 @@
-import { supabase } from './supabase';
+import { supabase, FALLBACK_IMAGE } from './supabase';
+
+export interface Broker {
+  id: string;
+  business_name: string;
+  email?: string;
+  phone?: string;
+  account_type?: string;
+  average_rating?: number;
+  review_count?: number;
+  lead_score?: number;
+  wallet_balance?: number;
+  report_count?: number;
+  is_verified?: boolean;
+  is_blocked?: boolean;
+  is_admin?: boolean;
+  created_at?: string;
+}
 
 export interface Property {
   id: string;
@@ -7,24 +24,12 @@ export interface Property {
   price_amount: number;
   property_type: 'rental' | 'property' | 'guesthouse';
   address: string;
+  description?: string;
   media_urls: string[] | null;
-  verification_status: 'pending' | 'approved' | 'rejected';
+  verification_status: 'pending' | 'approved' | 'rejected' | 'unverified';
   is_paused: boolean;
   created_at: string;
-  description?: string;
   broker?: Broker | null;
-}
-
-export interface Broker {
-  id: string;
-  business_name: string;
-  average_rating: number;
-  review_count: number;
-  lead_score: number;
-  phone?: string;
-  email?: string;
-  is_admin?: boolean;
-  report_count?: number;
 }
 
 export interface Lead {
@@ -41,100 +46,250 @@ export interface Lead {
   status: 'pending' | 'approved' | 'rejected' | 'expired';
   approved_at?: string | null;
   unlocked_at?: string | null;
+  expires_at?: string | null;
   follow_up_sent?: boolean;
+  follow_up_sent_at?: string | null;
   created_at: string;
-  properties?: { title: string; address: string; price_amount: number; property_type: string };
+  properties?: { title: string; address: string; price_amount: number; property_type: string } | null;
+}
+
+export interface Review {
+  id: string;
+  broker_id: string;
+  client_name: string;
+  rating: number;
+  comment?: string;
+  created_at: string;
+}
+
+export const PRICING = {
+  verification_fee: 0,
+  lead_rate_unit: 150000,
+  lead_rate_hot: 5000,
+  lead_rate_warm: 3250,
+  lead_rate_cold: 1750,
+  guesthouse_lead_percent: 0.04
+};
+
+let cachedSettings: Record<string, number> | null = null;
+
+export async function loadPricing() {
+  if (cachedSettings) return cachedSettings;
+  const { data } = await supabase.from('platform_settings').select('key,value');
+  const map: Record<string, number> = { ...PRICING };
+  (data || []).forEach((r: any) => { if (r.value != null) map[r.key] = Number(r.value); });
+  cachedSettings = map;
+  return map;
+}
+
+export function calculateLeadCost(price: number, leadType: string, propertyType: string, p = PRICING) {
+  const v = Number(price) || 0;
+  if (propertyType === 'guesthouse') return Math.round(v * p.guesthouse_lead_percent);
+  const units = Math.max(1, Math.ceil(v / Math.max(1, p.lead_rate_unit)));
+  const rate = leadType === 'hot' ? p.lead_rate_hot : leadType === 'cold' ? p.lead_rate_cold : p.lead_rate_warm;
+  return units * rate;
 }
 
 export function formatPrice(price: number | string | null | undefined): string {
-  const num = Number(price);
-  if (isNaN(num) || num === 0) return 'Price on request';
-  return num.toLocaleString() + ' UGX';
+  const v = Number(price);
+  if (!isFinite(v) || v <= 0) return 'Price on request';
+  return v.toLocaleString('en-US') + ' UGX';
 }
 
-export function isTrustedBroker(broker: Broker | null | undefined) {
-  if (!broker) return false;
-  return (
-    (broker.average_rating ?? 0) >= 4 &&
-    (broker.review_count ?? 0) >= 10 &&
-    (broker.lead_score ?? 0) >= 20 &&
-    (broker.report_count ?? 0) < 3
-  );
+export function typeLabel(t?: string) {
+  if (t === 'rental') return 'For Rent';
+  if (t === 'guesthouse') return 'Guesthouse';
+  return 'For Sale';
 }
 
-// ✅ ADDED: This was missing and caused the build error
-export async function fetchPropertyById(id: string): Promise<Property | null> {
+export function propertyImage(p: any) {
+  const m = p?.media_urls;
+  if (Array.isArray(m) && m.length && m[0]) return m[0];
+  if (typeof m === 'string' && m) return m;
+  return FALLBACK_IMAGE;
+}
+
+export function isTrustedBroker(b?: Broker | null) {
+  if (!b) return false;
+  return Number(b.average_rating || 0) >= 4 && Number(b.review_count || 0) >= 10 &&
+    Number(b.lead_score || 0) >= 20 && Number(b.report_count || 0) < 3;
+}
+
+export function rankScore(p: any, b?: Broker | null) {
+  let s = 0;
+  if (p.verification_status === 'approved') s += 100;
+  else if (p.verification_status === 'pending') s += 30;
+  else if (p.verification_status === 'rejected') s -= 50;
+  if (b) {
+    s += Number(b.average_rating || 0) * 10;
+    s += Math.min(Number(b.review_count || 0), 50) * 0.5;
+    if (isTrustedBroker(b)) s += 25;
+    s += Number(b.lead_score || 0) / 2;
+    s -= Number(b.report_count || 0) * 8;
+  }
+  if (p.created_at) {
+    const d = (Date.now() - new Date(p.created_at).getTime()) / 86400000;
+    if (d < 7) s += 10; else if (d < 30) s += 5;
+  }
+  return Math.round(s);
+}
+
+export function parsePriceToken(s: string): number | null {
+  const t = String(s).trim().toLowerCase().replace(/[,\s]/g, '').replace(/ugx$/, '');
+  let m = t.match(/^(\d+(?:\.\d+)?)m$/); if (m) return Math.round(parseFloat(m[1]) * 1e6);
+  m = t.match(/^(\d+(?:\.\d+)?)k$/); if (m) return Math.round(parseFloat(m[1]) * 1e3);
+  const v = parseInt(t.replace(/[^0-9]/g, ''), 10);
+  return isNaN(v) ? null : v;
+}
+
+export type SearchPlan =
+  | { type: 'all' }
+  | { type: 'text'; q: string }
+  | { type: 'max'; max: number }
+  | { type: 'min'; min: number }
+  | { type: 'range'; min: number; max: number };
+
+export function parseSearch(raw: string): SearchPlan {
+  const q = String(raw || '').trim();
+  if (!q) return { type: 'all' };
+  let m = q.match(/^(?:under|below|less than|<)\s*([\d.,]+\s*[kKmM]?)$/i);
+  if (m) { const n = parsePriceToken(m[1]); if (n != null) return { type: 'max', max: n }; }
+  m = q.match(/^(?:over|above|>)\s*([\d.,]+\s*[kKmM]?)$/i);
+  if (m) { const n = parsePriceToken(m[1]); if (n != null) return { type: 'min', min: n }; }
+  m = q.match(/^([\d.,]+\s*[kKmM]?)\s*(?:-|–|—|to)\s*([\d.,]+\s*[kKmM]?)$/i);
+  if (m) {
+    const a = parsePriceToken(m[1]), b = parsePriceToken(m[2]);
+    if (a != null && b != null) return { type: 'range', min: Math.min(a, b), max: Math.max(a, b) };
+  }
+  m = q.match(/^([\d.,]+\s*[kKmM]?)$/);
+  if (m) {
+    const n = parsePriceToken(m[1]);
+    if (n != null && n >= 1000) return { type: 'range', min: Math.round(n * 0.75), max: Math.round(n * 1.25) };
+  }
+  return { type: 'text', q: q.toLowerCase() };
+}
+
+export function applySearch(rows: Property[], plan: SearchPlan) {
+  if (plan.type === 'all') return rows;
+  if (plan.type === 'text') {
+    return rows.filter(p =>
+      `${p.title} ${p.address} ${p.description || ''} ${p.broker?.business_name || ''}`.toLowerCase().includes(plan.q)
+    );
+  }
+  if (plan.type === 'max') return rows.filter(p => Number(p.price_amount || 0) <= plan.max);
+  if (plan.type === 'min') return rows.filter(p => Number(p.price_amount || 0) >= plan.min);
+  return rows.filter(p => {
+    const v = Number(p.price_amount || 0);
+    return v >= plan.min && v <= plan.max;
+  });
+}
+
+async function attachBrokers(rows: any[]): Promise<Property[]> {
+  const ids = Array.from(new Set(rows.map(r => r.owner_id).filter(Boolean)));
+  let map: Record<string, Broker> = {};
+  if (ids.length) {
+    const { data } = await supabase.from('profiles').select('*').in('id', ids);
+    (data || []).forEach((b: any) => { map[b.id] = b; });
+    const { data: reps } = await supabase.from('reports').select('broker_id').eq('status', 'pending').in('broker_id', ids);
+    const counts: Record<string, number> = {};
+    (reps || []).forEach((r: any) => { counts[r.broker_id] = (counts[r.broker_id] || 0) + 1; });
+    Object.keys(map).forEach(id => { map[id].report_count = counts[id] || 0; });
+  }
+  return rows.map(r => ({ ...r, broker: r.broker || map[r.owner_id] || null }));
+}
+
+export async function fetchProperties(limit = 200): Promise<Property[]> {
   const { data, error } = await supabase
-    .from('properties')
-    .select('*, broker:profiles(*)')
-    .eq('id', id)
-    .single();
-  
-  if (error) return null;
-  return data as Property;
+    .from('properties').select('*').eq('is_paused', false)
+    .order('created_at', { ascending: false }).limit(limit);
+  if (error) return [];
+  const rows = await attachBrokers(data || []);
+  return rows.sort((a: any, b: any) => rankScore(b, b.broker) - rankScore(a, a.broker));
+}
+
+export async function fetchPropertyById(id: string): Promise<Property | null> {
+  const { data, error } = await supabase.from('properties').select('*').eq('id', id).maybeSingle();
+  if (error || !data) return null;
+  const rows = await attachBrokers([data]);
+  return rows[0] || null;
 }
 
 export async function fetchBrokerById(id: string): Promise<Broker | null> {
-  const { data, error } = await supabase.from('profiles').select('*').eq('id', id).single();
-  if (error) return null;
-  return data as Broker;
+  const { data } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle();
+  return (data as Broker) || null;
 }
 
-export async function fetchBrokerListings(brokerId: string): Promise<Property[]> {
-  const { data, error } = await supabase
-    .from('properties')
-    .select('*, broker:profiles(*)')
-    .eq('owner_id', brokerId)
-    .eq('is_paused', false)
-    .order('created_at', { ascending: false });
-  if (error) return [];
-  return (data ?? []) as Property[];
+export async function fetchBrokerListings(id: string): Promise<Property[]> {
+  const { data } = await supabase.from('properties').select('*')
+    .eq('owner_id', id).eq('is_paused', false).order('created_at', { ascending: false });
+  const rows = await attachBrokers(data || []);
+  return rows.sort((a: any, b: any) => rankScore(b, b.broker) - rankScore(a, a.broker));
 }
 
 export async function fetchMyListings(userId: string): Promise<Property[]> {
-  const { data, error } = await supabase
-    .from('properties')
-    .select('*, broker:profiles(*)')
-    .eq('owner_id', userId)
-    .order('created_at', { ascending: false });
-  if (error) { console.error(error); return []; }
-  return (data ?? []) as Property[];
+  const { data } = await supabase.from('properties').select('*')
+    .eq('owner_id', userId).order('created_at', { ascending: false });
+  return (data || []) as Property[];
 }
 
-export async function fetchMyLeads(): Promise<Lead[]> {
-  const { data, error } = await supabase.rpc('get_my_broker_leads');
-  if (error) { console.error(error); return []; }
-  return (data ?? []) as Lead[];
+export async function fetchMyLeads(userId: string): Promise<Lead[]> {
+  const { data } = await supabase.from('lead_requests').select('*')
+    .eq('broker_id', userId).order('created_at', { ascending: false });
+  const leads = (data || []) as Lead[];
+  const ids = Array.from(new Set(leads.map(l => l.property_id).filter(Boolean)));
+  if (ids.length) {
+    const { data: props } = await supabase.from('properties')
+      .select('id,title,address,price_amount,property_type').in('id', ids);
+    const map: Record<string, any> = {};
+    (props || []).forEach((p: any) => { map[p.id] = p; });
+    leads.forEach(l => { l.properties = map[l.property_id] || null; });
+  }
+  return leads;
 }
 
-export async function unlockLead(leadId: string) {
-  const { data, error } = await supabase.rpc('unlock_lead_atomic', { p_lead_id: leadId });
-  if (error) throw error;
-  return data;
+export async function fetchReviews(brokerId: string): Promise<Review[]> {
+  const { data } = await supabase.from('reviews').select('*')
+    .eq('broker_id', brokerId).order('created_at', { ascending: false });
+  return (data || []) as Review[];
 }
 
-export async function rejectLead(leadId: string) {
-  const { error } = await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', leadId);
-  if (error) throw error;
+export async function getWalletBalance(userId: string) {
+  const { data } = await supabase.from('profiles').select('wallet_balance').eq('id', userId).maybeSingle();
+  return Number(data?.wallet_balance || 0);
 }
 
-export async function removeLead(leadId: string) {
-  const { error } = await supabase.from('lead_requests').delete().eq('id', leadId);
-  if (error) throw error;
-}
-
-export async function pauseProperty(propertyId: string, pause: boolean) {
-  const { error } = await supabase.from('properties').update({ is_paused: pause }).eq('id', propertyId);
-  if (error) throw error;
-}
-
-export async function deleteProperty(propertyId: string) {
-  const { error } = await supabase.from('properties').delete().eq('id', propertyId);
+export async function updateProfile(userId: string, patch: { business_name?: string; phone?: string }) {
+  const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
   if (error) throw error;
 }
 
-export async function updateProperty(propertyId: string, updates: Partial<Property>) {
-  const { error } = await supabase.from('properties').update(updates).eq('id', propertyId);
+export async function submitProperty(p: {
+  title: string; price_amount: number; property_type: string;
+  address: string; media_urls: string[]; owner_id: string;
+}) {
+  const { data, error } = await supabase.from('properties').insert({
+    ...p, verification_status: 'pending', is_paused: false
+  }).select().single();
+  if (error) throw error;
+  await supabase.from('property_verification_requests').insert({
+    property_id: data.id, broker_id: p.owner_id, submitted_data: {},
+    fee_amount: 0, fee_paid: true, status: 'pending'
+  });
+  return data as Property;
+}
+
+export async function updateProperty(id: string, patch: Partial<Property>) {
+  const { error } = await supabase.from('properties').update(patch).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteProperty(id: string) {
+  const { error } = await supabase.from('properties').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function setPaused(id: string, paused: boolean) {
+  const { error } = await supabase.from('properties').update({ is_paused: paused }).eq('id', id);
   if (error) throw error;
 }
 
@@ -143,35 +298,10 @@ export async function boostBroker(brokerId: string) {
   if (error) throw error;
 }
 
-export async function updateProfile(userId: string, updates: { business_name?: string; phone?: string }) {
-  const { error } = await supabase.from('profiles').update(updates).eq('id', userId);
-  if (error) throw error;
-}
-
-export async function getWalletBalance(userId: string): Promise<number> {
-  const { data, error } = await supabase.from('profiles').select('wallet_balance').eq('id', userId).single();
-  if (error) return 0;
-  return data?.wallet_balance || 0;
-}
-
-export async function submitProperty(payload: {
-  title: string;
-  price_amount: number;
-  property_type: string;
-  address: string;
-  media_urls: string[];
-  owner_id: string;
+export async function submitReport(p: {
+  broker_id: string; reason: string; description: string;
+  reporter_name?: string; reporter_email?: string; reporter_id?: string | null;
 }) {
-  const { data, error } = await supabase.from('properties').insert({
-    title: payload.title,
-    price_amount: payload.price_amount,
-    property_type: payload.property_type,
-    address: payload.address,
-    media_urls: payload.media_urls,
-    owner_id: payload.owner_id,
-    verification_status: 'pending',
-    is_paused: false,
-  }).select().single();
+  const { error } = await supabase.from('reports').insert({ ...p, status: 'pending' });
   if (error) throw error;
-  return data as Property;
 }
