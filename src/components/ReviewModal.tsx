@@ -1,151 +1,120 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { fetchReviews, type Review } from '../lib/api';
 
-interface Review {
-  id: string;
-  client_name: string;
-  rating: number;
-  comment: string;
-  created_at: string;
-}
+interface Props { open: boolean; onClose: () => void; brokerId: string; brokerName: string; startWriting?: boolean }
 
-interface ReviewModalProps {
-  brokerId: string;
-  brokerName: string;
-  onClose: () => void;
-}
-
-export default function ReviewModal({ brokerId, brokerName, onClose }: ReviewModalProps) {
+export function ReviewModal({ open, onClose, brokerId, brokerName, startWriting = false }: Props) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', rating: 5, comment: '' });
-  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [writing, setWriting] = useState(startWriting);
+  const [rating, setRating] = useState(5);
+  const [form, setForm] = useState({ name: '', email: '', comment: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
 
   useEffect(() => {
-    loadReviews();
-  }, [brokerId]);
+    if (!open) return;
+    let alive = true;
+    setLoading(true); setWriting(startWriting); setOk(false); setError(null);
+    fetchReviews(brokerId).then(r => { if (alive) { setReviews(r); setLoading(false); } });
+    return () => { alive = false; };
+  }, [open, brokerId, startWriting]);
 
-  async function loadReviews() {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('reviews')
-      .select('*')
-      .eq('broker_id', brokerId)
-      .order('created_at', { ascending: false });
-    
-    if (!error && data) setReviews(data);
-    setLoading(false);
-  }
+  if (!open) return null;
 
-  async function handleSubmit(e: React.FormEvent) {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    setStatus(null);
-
+    if (!form.name.trim() || !form.email.trim()) { setError('Name and email are required.'); return; }
+    setBusy(true); setError(null);
     try {
-      const { error } = await supabase.rpc('submit_review', {
-        p_broker_id: brokerId,
-        p_name: formData.name || 'Anonymous',
-        p_email: formData.email,
-        p_rating: formData.rating,
-        p_comment: formData.comment || null,
-        p_followup_token: null
+      const { error: rpcErr } = await supabase.rpc('submit_review', {
+        p_broker_id: brokerId, p_name: form.name.trim(), p_email: form.email.trim(),
+        p_rating: rating, p_comment: form.comment.trim() || null, p_followup_token: null
       });
-
-      if (error) throw error;
-
-      setStatus({ type: 'success', text: '✅ Review submitted successfully!' });
-      setFormData({ name: '', email: '', rating: 5, comment: '' });
-      setShowForm(false);
-      loadReviews();
+      if (rpcErr) throw rpcErr;
+      setOk(true); setWriting(false);
+      setForm({ name: '', email: '', comment: '' }); setRating(5);
+      setReviews(await fetchReviews(brokerId));
     } catch (err: any) {
-      setStatus({ type: 'error', text: '❌ ' + (err.message || 'Failed to submit review') });
-    } finally {
-      setSubmitting(false);
-    }
-  }
+      setError(err?.message || 'Could not submit your review.');
+    } finally { setBusy(false); }
+  };
+
+  const avg = reviews.length ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviews.length : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="flex justify-between items-center p-6 border-b border-slate-100 sticky top-0 bg-white z-10">
-          <h2 className="text-xl font-bold text-slate-900">⭐ Reviews for {brokerName}</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-slate-900 truncate">Reviews · {brokerName}</h2>
+            <p className="text-xs text-slate-500 num">{avg.toFixed(1)} average from {reviews.length} review{reviews.length === 1 ? '' : 's'}</p>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0" aria-label="Close"><i className="fas fa-xmark" /></button>
         </div>
 
         <div className="p-6">
-          {!showForm ? (
-            <button 
-              onClick={() => setShowForm(true)}
-              className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition mb-6 flex items-center justify-center gap-2"
-            >
-              <i className="fas fa-pen"></i> Write a Review
+          {ok && <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-sm"><i className="fas fa-circle-check mr-2" />Thank you — your review is live.</div>}
+          {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-sm"><i className="fas fa-circle-exclamation mr-2" />{error}</div>}
+
+          {!writing ? (
+            <button onClick={() => { setWriting(true); setOk(false); }} className="w-full mb-5 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition">
+              <i className="fas fa-pen mr-2" />Write a review
             </button>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h3 className="font-semibold text-slate-900">Write a Review</h3>
+            <form onSubmit={submit} className="mb-5 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold mb-1 text-slate-700">Your Name</label>
-                <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none" placeholder="John Doe" />
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Your name *</label>
+                <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1 text-slate-700">Your Email *</label>
-                <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none" placeholder="john@example.com" />
-                <p className="text-xs text-slate-500 mt-1">Required to verify you contacted this broker.</p>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Email used on your lead *</label>
+                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500" />
+                <p className="text-[11px] text-slate-500 mt-1">We match this against an approved lead so reviews stay genuine.</p>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1 text-slate-700">Rating</label>
-                <select value={formData.rating} onChange={e => setFormData({...formData, rating: Number(e.target.value)})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none">
-                  <option value={5}>5 Stars - Excellent</option>
-                  <option value={4}>4 Stars - Good</option>
-                  <option value={3}>3 Stars - Average</option>
-                  <option value={2}>2 Stars - Poor</option>
-                  <option value={1}>1 Star - Terrible</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1 text-slate-700">Comment</label>
-                <textarea rows={3} value={formData.comment} onChange={e => setFormData({...formData, comment: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none" placeholder="Share your experience..." />
-              </div>
-              {status && (
-                <div className={`text-sm rounded-xl p-3 ${status.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
-                  {status.text}
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Rating</label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map(s => (
+                    <button key={s} type="button" onClick={() => setRating(s)} aria-label={`${s} star`}
+                      className={`text-3xl leading-none transition ${s <= rating ? 'text-amber-400 scale-110' : 'text-slate-300 hover:text-amber-300'}`}>★</button>
+                  ))}
                 </div>
-              )}
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">Your review</label>
+                <textarea rows={3} maxLength={500} value={form.comment} onChange={e => setForm({ ...form, comment: e.target.value })}
+                  placeholder="Was the property as described? How did the broker behave?"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 resize-y" />
+              </div>
               <div className="flex gap-2">
-                <button type="submit" disabled={submitting} className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-60">
-                  {submitting ? 'Submitting...' : 'Submit Review'}
-                </button>
-                <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100">Cancel</button>
+                <button type="submit" disabled={busy} className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl disabled:opacity-60">{busy ? 'Submitting…' : 'Submit review'}</button>
+                <button type="button" onClick={() => setWriting(false)} className="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-600 hover:bg-white">Cancel</button>
               </div>
             </form>
           )}
 
-          <h3 className="font-semibold text-slate-900 mb-3">Recent Reviews</h3>
           {loading ? (
-            <p className="text-slate-500 text-sm text-center py-4">Loading reviews...</p>
+            <div className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-20 rounded-xl bg-slate-100 animate-pulse" />)}</div>
           ) : reviews.length === 0 ? (
-            <p className="text-slate-500 text-sm text-center py-4">No reviews yet. Be the first to review!</p>
+            <div className="text-center py-10 text-slate-500">
+              <i className="fas fa-star text-3xl text-slate-300 block mb-3" />
+              <p className="text-sm">No reviews yet. Be the first to help other renters.</p>
+            </div>
           ) : (
             <div className="space-y-3">
-              {reviews.map(review => (
-                <div key={review.id} className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium text-slate-800">{review.client_name || 'Anonymous'}</span>
-                    <div className="flex gap-0.5 text-amber-400 text-sm">
-                      {[1, 2, 3, 4, 5].map(star => (
-                        <i key={star} className={`fas fa-star ${star <= review.rating ? '' : 'text-slate-300'}`}></i>
-                      ))}
-                    </div>
+              {reviews.map(r => (
+                <div key={r.id} className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-semibold text-slate-900 text-sm">{r.client_name || 'Guest'}</span>
+                    <span className="text-amber-400 text-sm">{'★'.repeat(Number(r.rating) || 0)}<span className="text-slate-300">{'★'.repeat(Math.max(0, 5 - (Number(r.rating) || 0)))}</span></span>
                   </div>
-                  {review.comment && <p className="text-sm text-slate-600">{review.comment}</p>}
-                  <p className="text-xs text-slate-400 mt-2">{new Date(review.created_at).toLocaleDateString()}</p>
+                  {r.comment && <p className="text-sm text-slate-600 leading-relaxed">{r.comment}</p>}
+                  <p className="text-[11px] text-slate-400 mt-2">{new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
               ))}
             </div>
@@ -155,3 +124,5 @@ export default function ReviewModal({ brokerId, brokerName, onClose }: ReviewMod
     </div>
   );
 }
+
+export default ReviewModal;
