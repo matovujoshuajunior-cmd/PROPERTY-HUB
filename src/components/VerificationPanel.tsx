@@ -33,24 +33,28 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
     setStatus({ type: 'info', text: 'Submitting for free verification...' });
 
     try {
-      await (await import('../lib/verification')).submitVerificationRequest(
-        selectedProperty.id,
-        selectedProperty.owner_id,
-        selectedProperty.property_type,
-        formData
-      );
+      // Note: Since verification is now FREE, we skip wallet deduction. 
+      // If you ever re-enable the fee, uncomment the wallet deduction block below.
+      /*
+      const { error: walletError } = await supabase.rpc('deduct_wallet', {
+        p_user_id: selectedProperty.owner_id,
+        p_amount: VERIFICATION_FEE,
+        p_type: 'verification_fee',
+        p_reference: selectedProperty.id,
+        p_description: 'Property verification fee'
+      });
+      if (walletError) throw new Error(walletError.message);
+      */
 
-      setStatus({ type: 'success', text: '✅ Submitted for free verification! Your property will be reviewed within 24h.' });
-      setTimeout(() => {
-        setSelectedProperty(null);
-        onSuccess();
-      }, 2000);
-    } catch (err: any) {
-      setStatus({ type: 'error', text: '❌ ' + err.message });
-    } finally {
-      setSubmitting(false);
-    }
-  };
+      await supabase.from('property_verification_requests').insert({
+        property_id: selectedProperty.id,
+        broker_id: selectedProperty.owner_id,
+        submitted_data: formData,
+        fee_amount: 0,
+        fee_paid: true,
+        status: 'pending'
+      });
+
       await supabase.from('properties').update({ verification_status: 'pending' }).eq('id', selectedProperty.id);
 
       setStatus({ type: 'success', text: '✅ Submitted! Your property will be reviewed within 24h.' });
@@ -72,7 +76,7 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="font-semibold text-lg text-slate-900">🛡️ Property Verification</h4>
+        <h4 className="font-semibold text-lg text-slate-900">🛡️ Property Verification (FREE)</h4>
         <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
 
@@ -82,8 +86,8 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
             <p className="text-slate-500 text-sm">You have no properties yet.</p>
           ) : (
             properties.map(p => {
-              const s = p.verification_status || 'pending';
-              const canRequest = s === 'pending' || s === 'rejected';
+              const s = p.verification_status || 'unverified';
+              const canRequest = s === 'unverified' || s === 'pending' || s === 'rejected';
               const statusLabel = s === 'approved' ? '✅ Approved' : s === 'pending' ? '⏳ Pending' : s === 'rejected' ? '❌ Rejected' : '⚪ Unverified';
               const statusCls = s === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                                s === 'pending' ? 'bg-amber-100 text-amber-800' :
@@ -99,7 +103,7 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
                   {canRequest && (
                     <button onClick={() => openVerification(p)}
                       className="bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-emerald-600">
-                      <i className="fas fa-shield-alt mr-1" />Request · {VERIFICATION_FEE.toLocaleString()} UGX
+                      <i className="fas fa-shield-alt mr-1" />Request Verification
                     </button>
                   )}
                 </div>
@@ -109,9 +113,9 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm text-emerald-800">
             <i className="fas fa-info-circle mr-2" />
-            Verification fee: <strong>{VERIFICATION_FEE.toLocaleString()} UGX</strong> — deducted from your wallet.
+            Verification is currently <strong>100% FREE</strong> to help you get started.
           </div>
           <div className="bg-slate-50 rounded-xl p-3 text-sm">
             <strong>Property:</strong> {selectedProperty.title}
@@ -147,7 +151,7 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
           <div className="flex gap-2">
             <button type="submit" disabled={submitting}
               className="flex-1 bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 disabled:opacity-60">
-              {submitting ? 'Processing...' : `Submit (${VERIFICATION_FEE.toLocaleString()} UGX)`}
+              {submitting ? 'Processing...' : 'Submit for Verification'}
             </button>
             <button type="button" onClick={() => setSelectedProperty(null)}
               className="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50">
