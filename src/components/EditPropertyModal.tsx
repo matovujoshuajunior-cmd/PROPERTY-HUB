@@ -84,9 +84,7 @@ export default function EditPropertyModal({ property, onClose, onSuccess }: Edit
               className="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-60">
               {submitting ? 'Saving...' : 'Update Property'}
             </button>
-            <button type="button" onClick={onClose} className="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50">
-              Cancel
-            </button>
+            <button type="button" onClick={onClose} className="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50">Cancel</button>
           </div>
         </form>
       </div>
