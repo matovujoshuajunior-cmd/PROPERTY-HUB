@@ -56,7 +56,7 @@ export default function BrokerPortalPage() {
   }
 
   if (!ready) return <div className="max-w-md mx-auto my-12 px-4 text-center">Loading...</div>;
-  if (session) return null; // Will redirect
+  if (session) return null;
 
   return (
     <>
