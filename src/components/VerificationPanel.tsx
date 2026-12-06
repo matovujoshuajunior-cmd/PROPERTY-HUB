@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { VERIFICATION_FEE, VERIFICATION_FIELDS, type Property } from '../lib/verification';
+import { VERIFICATION_FEE, VERIFICATION_FIELDS } from '../lib/verification';
+import { type Property } from '../lib/api';
 
 interface VerificationPanelProps {
   properties: Property[];
@@ -32,7 +33,6 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
     setStatus({ type: 'info', text: 'Processing payment...' });
 
     try {
-      // Deduct wallet
       const { error: walletError } = await supabase.rpc('deduct_wallet', {
         p_user_id: selectedProperty.owner_id,
         p_amount: VERIFICATION_FEE,
@@ -42,7 +42,6 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
       });
       if (walletError) throw new Error(walletError.message);
 
-      // Create verification request
       await supabase.from('property_verification_requests').insert({
         property_id: selectedProperty.id,
         broker_id: selectedProperty.owner_id,
@@ -52,7 +51,6 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
         status: 'pending'
       });
 
-      // Update property status
       await supabase.from('properties').update({ verification_status: 'pending' }).eq('id', selectedProperty.id);
 
       setStatus({ type: 'success', text: '✅ Submitted! Your property will be reviewed within 24h.' });
