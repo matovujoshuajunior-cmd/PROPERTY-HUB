@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Listing Visibility · Operations</title>
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#120a16" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PH Listings" />
+<link rel="icon" href="./icon.svg" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+<style>
+:root{
+  --ink:#120a16; --ink2:#1a0f20; --surf:#22142b; --surf2:#2c1a37; --surf3:#3a2347;
+  --line:#4a2d5a; --line2:#5f3b73;
+  --amber:#fbbf24; --orange:#fb923c; --magenta:#e879f9; --cyan:#22d3ee;
+  --emerald:#34d399; --red:#f43f5e; --violet:#a78bfa;
+  --tx:#f7ecfb; --tx2:#d6bfe0; --mut:#a582b5; --mut2:#7a5b8a;
+  --g1:linear-gradient(118deg,#fbbf24 0%,#fb923c 42%,#e879f9 100%);
+  --g2:linear-gradient(118deg,#34d399 0%,#22d3ee 100%);
+  --g3:linear-gradient(118deg,#f43f5e 0%,#e879f9 100%);
+  --rail:314px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--tx);overflow:hidden;
+  font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6;
+  background:
+    radial-gradient(700px 420px at 8% -10%,rgba(251,191,36,.2),transparent 62%),
+    radial-gradient(660px 400px at 96% 2%,rgba(232,121,249,.22),transparent 60%),
+    radial-gradient(900px 520px at 56% 114%,rgba(34,211,238,.13),transparent 64%);
+  animation:drift 30s ease-in-out infinite alternate}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2.2%,1.6%,0) scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{0%{background-position:0 0}100%{background-position:44px 0}}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--ink2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber),var(--magenta));border:2.5px solid var(--ink2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--amber))}
+*{scrollbar-width:thin;scrollbar-color:var(--magenta) var(--ink2)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+a{color:var(--cyan);text-decoration:none}
+.hide{display:none!important}
+#app{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:var(--rail) 1fr}
+#rail{background:linear-gradient(180deg,rgba(34,20,43,.97),rgba(18,10,22,.99));border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow-y:auto;backdrop-filter:blur(14px)}
+.rail-h{padding:18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;
+  background:linear-gradient(180deg,rgba(34,20,43,.99),rgba(34,20,43,.9));backdrop-filter:blur(10px)}
+.mark{display:flex;align-items:center;gap:11px}
+.mark .glyph{width:40px;height:40px;border-radius:12px;background:var(--g1);display:grid;place-items:center;color:#1a0f20;
+  font-size:17px;box-shadow:0 12px 26px -10px rgba(251,146,60,.7);flex:0 0 auto}
+.mark h1{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.2}
+.mark p{font-size:11px;color:var(--mut2);margin-top:2px}
+.who{margin-top:12px;font-size:11px;background:var(--ink2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;line-height:1.5}
+.who b{color:var(--amber)}
+.who .anon{color:var(--cyan)}
+.rail-b{padding:16px 18px 26px;display:flex;flex-direction:column;gap:18px}
+.grp{display:flex;flex-direction:column;gap:9px}
+.grp>h2{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut2);display:flex;align-items:center;gap:7px}
+.grp>h2 i{font-size:10px;color:var(--amber)}
+.tog{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:var(--ink2);
+  border:1px solid var(--line);transition:.15s;cursor:pointer;user-select:none}
+.tog:hover{border-color:var(--line2)}
+.tog.on{border-color:rgba(251,191,36,.45);background:linear-gradient(118deg,rgba(251,191,36,.14),rgba(232,121,249,.07))}
+.tog .sw{width:32px;height:18px;border-radius:99px;background:var(--surf3);position:relative;flex:0 0 auto;transition:.18s}
+.tog .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:99px;background:var(--mut);transition:.18s}
+.tog.on .sw{background:var(--g1)}
+.tog.on .sw::after{left:16px;background:#1a0f20}
+.tog .lb{flex:1;min-width:0}
+.tog .lb b{display:block;font-size:12.5px;font-weight:700}
+.tog .lb span{display:block;font-size:10.5px;color:var(--mut2);margin-top:1px}
+.sl{display:flex;flex-direction:column;gap:6px}
+.sl .t{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px}
+.sl .t b{font-weight:700;color:var(--tx2)}
+.sl .t span{color:var(--amber);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+  background:linear-gradient(90deg,var(--amber),var(--orange),var(--magenta));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:99px;background:#fff;
+  border:3px solid var(--orange);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.55)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:99px;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border-radius:11px;
+  font-weight:700;font-size:12.5px;border:1px solid var(--line2);background:var(--surf3);color:var(--tx);transition:.15s;white-space:nowrap}
+.btn:hover{background:#4a2d5a;transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.pri{background:var(--g1);border-color:transparent;color:#1a0f20;box-shadow:0 12px 26px -12px rgba(251,146,60,.8)}
+.btn.ok{background:var(--g2);border-color:transparent;color:#04231b}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
+.btn.sm{padding:7px 11px;font-size:11.5px;border-radius:9px}
+.rail-f{margin-top:auto;padding:14px 18px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut2);line-height:1.5}
+#main{display:flex;flex-direction:column;min-width:0;height:100%}
+#top{height:60px;flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:0 18px;
+  border-bottom:1px solid var(--line);background:rgba(26,15,32,.86);backdrop-filter:blur(16px)}
+#top .ttl{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px}
+#top .ttl i{color:var(--amber);font-size:13px}
+.sp{flex:1}
+#body{flex:1;overflow-y:auto;padding:20px 18px 60px}
+.wrap{max-width:1150px;margin:0 auto}
+.hero{border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;
+  background:linear-gradient(122deg,rgba(251,191,36,.15),rgba(232,121,249,.1) 48%,rgba(34,211,238,.07))}
+.hero h2{font-size:22px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.hero h2 i{font-size:19px}
+.hero p{font-size:13.5px;color:var(--tx2);margin-top:8px;max-width:760px;line-height:1.6}
+.verdict{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 15px;border-radius:12px;font-size:13px;font-weight:800;border:1px solid transparent}
+.verdict.good{background:rgba(52,211,153,.16);color:#8ff0cd;border-color:rgba(52,211,153,.42)}
+.verdict.bad{background:rgba(244,63,94,.16);color:#ffc2cb;border-color:rgba(244,63,94,.42)}
+.verdict.warn{background:rgba(251,191,36,.16);color:#fde3a7;border-color:rgba(251,191,36,.42)}
+.verdict.idle{background:var(--surf3);color:var(--mut);border-color:var(--line2)}
+.fixbox{margin-top:14px;background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.32);border-radius:12px;padding:13px 15px}
+.fixbox b{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#a5f3fc;margin-bottom:7px}
+.fixbox pre{background:var(--ink2);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:11.5px;
+  line-height:1.6;color:var(--tx2);overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+.pipe{display:flex;gap:0;align-items:stretch;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.gate{flex:1;min-width:168px;background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--line);
+  padding:15px 14px;position:relative;animation:rise .34s backwards}
+.gate:first-child{border-radius:16px 0 0 16px}
+.gate:last-child{border-radius:0 16px 16px 0}
+.gate+.gate{border-left:none}
+.gate .gn{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--mut2)}
+.gate .gt{font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.3}
+.gate .gv{font-size:29px;font-weight:800;letter-spacing:-1.3px;margin-top:9px;line-height:1}
+.gate .gs{font-size:10.5px;color:var(--mut);margin-top:5px}
+.gate .bar{height:4px;border-radius:99px;background:var(--ink2);margin-top:10px;overflow:hidden}
+.gate .bar i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.gate.ok{border-color:rgba(52,211,153,.4)}
+.gate.ok .gv{color:var(--emerald)}
+.gate.bad{border-color:rgba(244,63,94,.5);background:linear-gradient(180deg,rgba(244,63,94,.14),var(--surf))}
+.gate.bad .gv{color:var(--red)}
+.gate.warn .gv{color:var(--amber)}
+.gate.idle .gv{color:var(--mut2)}
+.gate .drop{position:absolute;top:8px;right:10px;font-size:9.5px;font-weight:800;color:var(--red)}
+.card{background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px}
+.card h3{font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card h3 i{font-size:12px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th{text-align:left;padding:10px 12px;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);
+  background:var(--ink2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid rgba(74,45,90,.5);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(251,191,36,.05)}
+.pn{font-weight:700}
+.ps{font-size:11px;color:var(--mut2);margin-top:2px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;border:1px solid transparent;white-space:nowrap}
+.tag.g{background:rgba(52,211,153,.16);color:#8ff0cd;border-color:rgba(52,211,153,.36)}
+.tag.r{background:rgba(244,63,94,.16);color:#ffc2cb;border-color:rgba(244,63,94,.36)}
+.tag.a{background:rgba(251,191,36,.16);color:#fde3a7;border-color:rgba(251,191,36,.36)}
+.tag.c{background:rgba(34,211,238,.14);color:#a5f3fc;border-color:rgba(34,211,238,.34)}
+.tag.m{background:var(--surf3);color:var(--mut);border-color:var(--line2)}
+.err{font-size:11px;color:#ffc2cb;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.26);
+  border-radius:8px;padding:7px 9px;margin-top:6px;word-break:break-word;line-height:1.5;font-family:ui-monospace,monospace}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:11px;align-items:center;padding:11px 13px;background:var(--ink2);border:1px solid var(--line);border-radius:11px;flex-wrap:wrap}
+.row .g{flex:1;min-width:170px}
+.row .g b{display:block;font-size:12.5px;font-weight:700}
+.row .g span{display:block;font-size:11px;color:var(--mut2);margin-top:2px}
+.empty{padding:50px 20px;text-align:center;color:var(--mut2);border:1px dashed var(--line2);border-radius:16px;background:var(--surf)}
+.empty i{font-size:32px;opacity:.35;display:block;margin-bottom:12px}
+.empty b{display:block;font-size:14px;color:var(--tx2);margin-bottom:6px}
+.empty p{font-size:12.5px;max-width:470px;margin:0 auto}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;
+  align-items:center;width:min(520px,calc(100% - 28px));pointer-events:none}
+.toast{pointer-events:auto;width:100%;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;
+  background:var(--surf3);border:1px solid var(--line2);box-shadow:0 20px 44px -16px #000;font-size:12.5px;animation:rise .22s}
+.toast.ok{border-color:rgba(52,211,153,.5)}.toast.ok i{color:var(--emerald)}
+.toast.bad{border-color:rgba(244,63,94,.5)}.toast.bad i{color:var(--red)}
+.toast.info i{color:var(--cyan)}
+.toast .m{flex:1;min-width:0}
+#mob{display:none}
+#scrim{position:fixed;inset:0;background:rgba(10,4,14,.74);backdrop-filter:blur(4px);z-index:79;opacity:0;pointer-events:none;transition:.24s}
+#scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  #rail{position:fixed;top:0;left:0;bottom:0;width:min(312px,88vw);z-index:80;transform:translateX(-102%);
+    transition:transform .28s cubic-bezier(.2,.9,.3,1);box-shadow:26px 0 60px -20px #000}
+  #rail.on{transform:none}
+  #mob{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);color:var(--tx2)}
+  #body{padding:15px 13px 60px}#top{padding:0 13px;gap:8px}#top .ttl span{display:none}
+  .gate{min-width:150px}
+}
+</style>
+</head>
+<body>
+<div id="scrim"></div>
+<div id="app">
+  <aside id="rail">
+    <div class="rail-h">
+      <div class="mark">
+        <div class="glyph"><i class="fas fa-stethoscope"></i></div>
+        <div><h1>Listing Visibility</h1><p>Five-gate diagnosis</p></div>
+      </div>
+      <div class="who" id="whoBox">Checking session…</div>
+    </div>
+    <div class="rail-b">
+      <div class="grp">
+        <h2><i class="fas fa-vial"></i> Probes</h2>
+        <div id="probes"></div>
+      </div>
+      <div class="grp">
+        <h2><i class="fas fa-sliders"></i> Parameters</h2>
+        <div class="sl"><div class="t"><b>Timeout</b><span class="num" id="vT">12s</span></div>
+          <input type="range" id="pT" min="3" max="40" step="1" value="12" /></div>
+        <div class="sl"><div class="t"><b>Static pages tested</b><span class="num" id="vS">6</span></div>
+          <input type="range" id="pS" min="1" max="30" step="1" value="6" /></div>
+      </div>
+      <div class="grp">
+        <h2><i class="fas fa-bolt"></i> Actions</h2>
+        <button class="btn pri wide" id="runBtn"><i class="fas fa-play"></i> Diagnose visibility</button>
+        <button class="btn ok wide" id="cpyBtn"><i class="fas fa-clipboard"></i> Copy diagnosis</button>
+        <button class="btn wide" id="expBtn"><i class="fas fa-file-arrow-down"></i> Export JSON</button>
+        <button class="btn ghost wide" id="rstBtn"><i class="fas fa-eraser"></i> Reset</button>
+      </div>
+    </div>
+    <div class="rail-f">Every probe runs twice: once as a true anonymous client (exactly what Googlebot is) and once as your current session. The difference between them is the answer.</div>
+  </aside>
+
+  <div id="main">
+    <header id="top">
+      <button id="mob" aria-label="Controls"><i class="fas fa-sliders"></i></button>
+      <div class="ttl"><i class="fas fa-route"></i><span>Where listings drop out</span></div>
+      <div class="sp"></div>
+      <a class="btn sm ghost" href="./seo.html" title="SEO audit"><i class="fas fa-magnifying-glass-chart"></i></a>
+      <a class="btn sm ghost" href="./health.html" title="Health"><i class="fas fa-heart-pulse"></i></a>
+      <a class="btn sm ghost" href="./" title="Console"><i class="fas fa-arrow-left"></i></a>
+    </header>
+    <div id="body"><div class="wrap">
+      <section class="hero">
+        <h2 id="hTitle"><i class="fas fa-circle-question" style="color:var(--amber)"></i> Why can nobody see the listings?</h2>
+        <p id="hSub">Good titles, descriptions and photos only matter once a listing survives five gates: the row exists, RLS shows it to anonymous readers, the live filter matches, every selected column resolves, and a static page was generated. Run the diagnosis to find the exact gate where yours stop.</p>
+        <div class="verdict idle" id="verdict"><i class="fas fa-circle-pause"></i> Not diagnosed yet</div>
+        <div id="fix"></div>
+      </section>
+      <div class="pipe" id="pipe"></div>
+      <div class="card">
+        <h3><i class="fas fa-scale-balanced" style="color:var(--magenta)"></i> Anonymous vs your session</h3>
+        <div id="cmp"></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-table-columns" style="color:var(--cyan)"></i> Column contract</h3>
+        <div id="cols"></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-file-code" style="color:var(--violet)"></i> Generated pages</h3>
+        <div id="statics"></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+'use strict';
+var API='https://ubkgovgoifgpazkapaxi.supabase.co';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVia2dvdmdvaWZncGF6a2FwYXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTExOTEsImV4cCI6MjEwMzI4NzE5MX0.upcDE6ucde7lsrPfPssWhoK54PNRDW701tkt2H4hP0A';
+var ORIGIN=location.origin;
+var session=null, anon=null, RUNNING=false, R={}, CFG={tmo:12,sample:6};
+var PROBES=[
+  {id:'counts',name:'Row counts',hint:'Total, live, paused, null',on:true},
+  {id:'columns',name:'Column contract',hint:'Every field the app selects',on:true},
+  {id:'profiles',name:'Broker accounts',hint:'Anonymous vs signed-in',on:true},
+  {id:'static',name:'Generated pages',hint:'/property/&lt;id&gt;/ responds 200',on:true},
+  {id:'sitemap',name:'Sitemap entries',hint:'Listings declared to crawlers',on:true}
+];
+var COLS=['id','title','address','price_amount','property_type','owner_id','media_urls','description','is_paused','is_verified','verification_status','created_at'];
+var GATES=[
+  {id:'exists',n:'Gate 1',t:'Row exists',s:'in properties table'},
+  {id:'anon',n:'Gate 2',t:'Anonymous can read',s:'what Google sees'},
+  {id:'filter',n:'Gate 3',t:'Matches live filter',s:'is_paused not true'},
+  {id:'columns',n:'Gate 4',t:'Columns resolve',s:'audit select succeeds'},
+  {id:'static',n:'Gate 5',t:'Static page served',s:'prerendered HTML'}
+];
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m,k){var t=document.createElement('div');t.className='toast '+(k||'info');
+  t.innerHTML='<i class="fas fa-'+(k==='ok'?'circle-check':k==='bad'?'circle-exclamation':'circle-info')+'"></i><div class="m">'+esc(m)+'</div>';
+  $('toasts').appendChild(t);setTimeout(function(){t.style.transition='.3s';t.style.opacity='0';setTimeout(function(){t.remove()},320)},4200)}
+function on(id){var p=PROBES.find(function(x){return x.id===id});return !!(p&&p.on)}
+function saveCfg(){try{localStorage.setItem('ph_doc_cfg',JSON.stringify({p:PROBES.map(function(x){return[x.id,x.on]}),c:CFG}))}catch(e){}}
+function loadCfg(){try{var c=JSON.parse(localStorage.getItem('ph_doc_cfg')||'null');if(!c)return;
+  (c.p||[]).forEach(function(p){var x=PROBES.find(function(y){return y.id===p[0]});if(x)x.on=!!p[1]});Object.assign(CFG,c.c||{})}catch(e){}}
+
+function renderRail(){
+  $('probes').innerHTML=PROBES.map(function(p){
+    return '<div class="tog'+(p.on?' on':'')+'" data-p="'+p.id+'"><div class="sw"></div><div class="lb"><b>'+esc(p.name)+'</b><span>'+p.hint+'</span></div></div>'}).join('');
+  $('probes').querySelectorAll('[data-p]').forEach(function(el){el.onclick=function(){
+    var p=PROBES.find(function(x){return x.id===el.dataset.p});p.on=!p.on;saveCfg();renderRail()}});
+  $('pT').value=CFG.tmo;$('vT').textContent=CFG.tmo+'s';
+  $('pS').value=CFG.sample;$('vS').textContent=CFG.sample;
+}
+
+function mkAnon(){
+  var noop={getItem:function(){return null},setItem:function(){},removeItem:function(){}};
+  return window.supabase.createClient(API,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:noop}});
+}
+async function count(client,build){
+  try{
+    var q=client.from('properties').select('id',{count:'exact',head:true});
+    if(build)q=build(q);
+    var r=await q;
+    return{ok:!r.error,n:r.count==null?0:r.count,error:r.error?r.error.message:null,code:r.error?r.error.code:null};
+  }catch(e){return{ok:false,n:0,error:e.message||'Network error',code:null}}
+}
+async function select(client,cols,limit){
+  try{
+    var r=await client.from('properties').select(cols).limit(limit||3);
+    return{ok:!r.error,rows:r.data||[],error:r.error?r.error.message:null,code:r.error?r.error.code:null};
+  }catch(e){return{ok:false,rows:[],error:e.message||'Network error',code:null}}
+}
+function fetchText(url){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},CFG.tmo*1000),t0=performance.now();
+  return fetch(url,{cache:'no-store',redirect:'follow',signal:c.signal})
+    .then(function(r){return r.text().then(function(b){clearTimeout(t);
+      return{ok:r.ok,status:r.status,body:b,ms:Math.round(performance.now()-t0)}})})
+    .catch(function(e){clearTimeout(t);return{ok:false,status:0,body:'',error:e.name==='AbortError'?'timeout':e.message,ms:Math.round(performance.now()-t0)}});
+}
+
+async function diagnose(){
+  if(RUNNING)return;RUNNING=true;R={};
+  $('runBtn').disabled=true;
+  $('runBtn').innerHTML='<span style="width:14px;height:14px;border:2px solid rgba(26,15,32,.3);border-top-color:#1a0f20;border-radius:99px;display:inline-block;animation:spin .7s linear infinite"></span> Probing…';
+  paint();
+
+  var s=await session.auth.getSession();
+  R.user=(s.data&&s.data.session&&s.data.session.user)||null;
+  renderWho();
+
+  if(on('counts')){
+    R.totalAnon=await count(anon);
+    R.totalAuth=await count(session);
+    R.liveAnon=await count(anon,function(q){return q.eq('is_paused',false)});
+    R.nullAnon=await count(anon,function(q){return q.is('is_paused',null)});
+    R.pausedAnon=await count(anon,function(q){return q.eq('is_paused',true)});
+    R.liveOrNullAnon=await count(anon,function(q){return q.or('is_paused.is.null,is_paused.eq.false')});
+    paint();
+  }
+  if(on('columns')){
+    R.minAnon=await select(anon,'id,title',3);
+    R.auditAnon=await select(anon,'id,title,address,owner_id,media_urls,description,verification_status',3);
+    R.cols={};
+    for(var i=0;i<COLS.length;i++){R.cols[COLS[i]]=await select(anon,COLS[i],1);paint()}
+  }
+  if(on('profiles')){
+    try{
+      var pa=await anon.from('profiles').select('id',{count:'exact',head:true});
+      var pu=await session.from('profiles').select('id',{count:'exact',head:true});
+      R.profAnon={ok:!pa.error,n:pa.count||0,error:pa.error?pa.error.message:null};
+      R.profAuth={ok:!pu.error,n:pu.count||0,error:pu.error?pu.error.message:null};
+    }catch(e){R.profAnon={ok:false,n:0,error:e.message};R.profAuth={ok:false,n:0,error:e.message}}
+    paint();
+  }
+  var ids=[];
+  if(R.auditAnon&&R.auditAnon.rows.length)ids=R.auditAnon.rows.map(function(x){return x.id});
+  else if(R.minAnon&&R.minAnon.rows.length)ids=R.minAnon.rows.map(function(x){return x.id});
+  if(!ids.length&&R.totalAuth&&R.totalAuth.n>0){
+    var authRows=await select(session,'id,title',CFG.sample);
+    ids=authRows.rows.map(function(x){return x.id});
+    R.idsFromSession=true;
+  }
+  R.ids=ids;
+  if(on('static')&&ids.length){
+    R.static=[];
+    for(var j=0;j<Math.min(ids.length,CFG.sample);j++){
+      var u=ORIGIN+'/property/'+ids[j]+'/';
+      var rr=await fetchText(u);
+      var hasContent=/class="ssr/.test(rr.body)||/<h1/i.test(rr.body);
+      R.static.push({id:ids[j],url:u,ok:rr.ok,status:rr.status,ms:rr.ms,content:hasContent,bytes:rr.body.length});
+      paint();
+    }
+  }
+  if(on('sitemap')){
+    var sm=await fetchText(ORIGIN+'/sitemap.xml');
+    var locs=(sm.body.match(/<loc>([^<]+)<\/loc>/g)||[]).map(function(x){return x.replace(/<\/?loc>/g,'')});
+    R.sitemap={ok:sm.ok,total:locs.length,listings:locs.filter(function(u){return u.indexOf('/property/')>=0}).length};
+    paint();
+  }
+
+  RUNNING=false;
+  $('runBtn').disabled=false;
+  $('runBtn').innerHTML='<i class="fas fa-play"></i> Diagnose visibility';
+  verdict();paint();
+  try{localStorage.setItem('ph_doc_last',JSON.stringify({at:new Date().toISOString(),R:R}))}catch(e){}
+}
+
+function gateState(){
+  var g={};
+  var totalAuth=R.totalAuth?R.totalAuth.n:null;
+  var totalAnon=R.totalAnon?R.totalAnon.n:null;
+  g.exists={v:totalAuth==null?'—':totalAuth,st:totalAuth==null?'idle':(totalAuth>0?'ok':'bad'),drop:''};
+  g.anon={v:totalAnon==null?'—':totalAnon,st:totalAnon==null?'idle':(totalAnon>0?'ok':'bad'),
+    drop:(totalAuth&&totalAnon===0)?'−'+totalAuth:''};
+  var live=R.liveOrNullAnon?R.liveOrNullAnon.n:null;
+  g.filter={v:live==null?'—':live,st:live==null?'idle':(live>0?'ok':(totalAnon>0?'bad':'idle')),
+    drop:(totalAnon&&live===0)?'−'+totalAnon:''};
+  var colOk=R.auditAnon?R.auditAnon.ok:null;
+  g.columns={v:colOk==null?'—':(colOk?'OK':'ERR'),st:colOk==null?'idle':(colOk?'ok':'bad'),drop:colOk===false?'blocked':''};
+  var st=R.static||[];
+  var okc=st.filter(function(x){return x.ok}).length;
+  g.static={v:st.length?okc+'/'+st.length:'—',st:!st.length?'idle':(okc===st.length?'ok':(okc?'warn':'bad')),
+    drop:st.length&&okc<st.length?'−'+(st.length-okc):''};
+  return g;
+}
+
+function verdict(){
+  var v=$('verdict'),f=$('fix'),g=gateState();
+  var totalAuth=R.totalAuth?R.totalAuth.n:0, totalAnon=R.totalAnon?R.totalAnon.n:0;
+  var live=R.liveOrNullAnon?R.liveOrNullAnon.n:0, nulls=R.nullAnon?R.nullAnon.n:0;
+  var colFail=R.cols?Object.keys(R.cols).filter(function(k){return !R.cols[k].ok}):[];
+  var st=R.static||[], okStatic=st.filter(function(x){return x.ok}).length;
+
+  function show(cls,icon,title,msg,fixHtml){
+    v.className='verdict '+cls;v.innerHTML='<i class="fas fa-'+icon+'"></i> '+esc(title);
+    $('hTitle').innerHTML='<i class="fas fa-'+icon+'" style="color:var(--'+(cls==='good'?'emerald':cls==='bad'?'red':'amber')+')"></i> '+esc(title);
+    $('hSub').textContent=msg;
+    f.innerHTML=fixHtml?'<div class="fixbox"><b>Exact fix</b>'+fixHtml+'</div>':'';
+  }
+
+  if(R.totalAuth&&R.totalAuth.error){
+    show('bad','plug-circle-xmark','Cannot read the properties table at all',
+      'Even your signed-in session was refused. This is a schema or policy problem, not a content problem.',
+      '<pre>'+esc(R.totalAuth.error)+'</pre>');return;
+  }
+  if(totalAuth===0){
+    show('bad','database','The table is empty for this project',
+      'Zero rows are visible even to you. Confirm the listings were created in this same Supabase project.',
+      '<pre>select count(*) from properties;</pre>');return;
+  }
+  if(totalAnon===0&&totalAuth>0){
+    show('bad','user-lock','Gate 2 — RLS is hiding every listing from anonymous readers',
+      'You can see '+totalAuth+' listings because you are signed in. Google, logged-out visitors and the audit see none. This is the single most damaging issue on the site.',
+      '<pre>drop policy if exists "public reads live properties" on properties;\ncreate policy "public reads live properties"\non properties for select to anon, authenticated\nusing (coalesce(is_paused, false) = false or owner_id = auth.uid());</pre>');return;
+  }
+  if(nulls>0&&R.liveAnon&&R.liveAnon.n===0){
+    show('bad','filter-circle-xmark','Gate 3 — is_paused is NULL, so the live filter excludes every listing',
+      nulls+' listings have is_paused = NULL. In SQL, NULL = false is not true, so .eq(\'is_paused\', false) matches nothing.',
+      '<pre>update properties set is_paused = false where is_paused is null;\nalter table properties alter column is_paused set default false;</pre>');return;
+  }
+  if(colFail.length){
+    show('bad','table-columns','Gate 4 — a selected column does not exist',
+      'The audit selects columns your table does not have, so the whole query errors and returns an empty array. That is why it printed 0 while your data is fine. Missing: '+colFail.join(', '),
+      '<pre>'+colFail.map(function(c){return 'alter table properties add column if not exists '+c+(c==='description'?' text':c==='media_urls'?' text[]':' text')+';'}).join('\n')+'</pre>');return;
+  }
+  if(st.length&&okStatic===0){
+    show('bad','file-circle-xmark','Gate 5 — no static listing pages were generated',
+      'The data is healthy and anonymous readers can see it, but /property/<id>/ returns 404. Crawlers that do not execute JavaScript find nothing to index.',
+      '<pre>// package.json\n"build": "vite build &amp;&amp; node scripts/prerender.mjs"</pre>');return;
+  }
+  if(R.sitemap&&R.sitemap.ok&&R.sitemap.listings===0&&live>0){
+    show('warn','sitemap','Listings exist but are absent from the sitemap',
+      live+' listings are live and readable, yet the sitemap declares none of them. Discovery will be slow.',
+      '<pre>npm run build   // regenerates dist/sitemap.xml with every listing</pre>');return;
+  }
+  if(live>0&&okStatic>0){
+    show('good','circle-check','All five gates pass — your listings are visible',
+      live+' listings are readable anonymously, every column resolves, and '+okStatic+' of '+st.length+' tested pages serve real HTML. Your titles, descriptions and photos are now actually being seen.',
+      '');return;
+  }
+  show('warn','circle-info','Partial result',
+    'Some probes were disabled or returned nothing. Enable all probes and run again for a definitive verdict.','');
+}
+
+function renderWho(){
+  var u=R.user;
+  $('whoBox').innerHTML=u
+    ? 'Signed in as <b>'+esc(u.email||'user')+'</b><br /><span class="anon">Anonymous client runs alongside — that is the Googlebot view.</span>'
+    : '<span class="anon">No session — you are anonymous, exactly like Googlebot.</span><br />Sign in at the console to compare both audiences.';
+}
+
+function paint(){
+  var g=gateState();
+  $('pipe').innerHTML=GATES.map(function(x,i){
+    var s=g[x.id];
+    return '<div class="gate '+s.st+'" style="animation-delay:'+(i*60)+'ms">'+
+      (s.drop?'<span class="drop num">'+esc(s.drop)+'</span>':'')+
+      '<div class="gn">'+x.n+'</div><div class="gt">'+esc(x.t)+'</div>'+
+      '<div class="gv num">'+esc(String(s.v))+'</div><div class="gs">'+esc(x.s)+'</div>'+
+      '<div class="bar"><i style="width:'+(s.st==='ok'?100:s.st==='bad'?12:s.st==='warn'?55:0)+'%;background:'+
+      (s.st==='ok'?'var(--g2)':s.st==='bad'?'var(--g3)':'var(--g1)')+'"></i></div></div>';
+  }).join('');
+
+  var rows=[];
+  function cmp(name,a,b,note){
+    rows.push({name:name,a:a,b:b,note:note||''});
+  }
+  if(R.totalAnon)cmp('All rows',R.totalAnon,R.totalAuth,'No filter applied');
+  if(R.liveAnon)cmp('is_paused = false',R.liveAnon,null,'The filter the app uses');
+  if(R.nullAnon)cmp('is_paused IS NULL',R.nullAnon,null,'Excluded by that filter');
+  if(R.pausedAnon)cmp('is_paused = true',R.pausedAnon,null,'Correctly hidden');
+  if(R.liveOrNullAnon)cmp('Live OR null',R.liveOrNullAnon,null,'What the fixed audit uses');
+  if(R.profAnon)cmp('Broker accounts',R.profAnon,R.profAuth,'From profiles table');
+  $('cmp').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>Probe</th><th>Anonymous (Google)</th><th>Your session</th><th>Meaning</th></tr></thead><tbody>'+
+    rows.map(function(r){
+      function cell(x){
+        if(!x)return '<span style="color:var(--mut2)">—</span>';
+        if(!x.ok)return '<span class="tag r">error</span><div class="err">'+esc(x.error)+'</div>';
+        return '<b class="num" style="font-size:15px;color:'+(x.n>0?'var(--emerald)':'var(--red)')+'">'+x.n+'</b>';
+      }
+      return '<tr><td><div class="pn">'+esc(r.name)+'</div></td><td>'+cell(r.a)+'</td><td>'+cell(r.b)+'</td>'+
+        '<td><span style="font-size:11.5px;color:var(--mut)">'+esc(r.note)+'</span></td></tr>';
+    }).join('')+'</tbody></table></div>'
+    :'<div class="empty"><i class="fas fa-scale-balanced"></i><b>No comparison yet</b><p>Run the diagnosis to see what an anonymous crawler gets versus what you get.</p></div>';
+
+  if(R.cols){
+    var keys=Object.keys(R.cols);
+    $('cols').innerHTML='<div class="rows">'+keys.map(function(k){
+      var c=R.cols[k];
+      return '<div class="row"><span class="tag '+(c.ok?'g':'r')+'">'+(c.ok?'present':'missing')+'</span>'+
+        '<span class="g"><b>'+esc(k)+'</b>'+(c.ok?'':'<span>'+esc(c.error)+'</span>')+'</span>'+
+        (c.ok?'':'<code style="font-size:11px;color:#a5f3fc">add column</code>')+'</div>';
+    }).join('')+'</div>';
+  } else {
+    $('cols').innerHTML='<div class="empty"><i class="fas fa-table-columns"></i><b>Not probed</b><p>Each column the app selects is tested individually so a single missing field cannot silently zero out the whole result.</p></div>';
+  }
+
+  if(R.static&&R.static.length){
+    $('statics').innerHTML='<div class="rows">'+R.static.map(function(s){
+      return '<div class="row"><span class="tag '+(s.ok?(s.content?'g':'a'):'r')+'">'+(s.ok?(s.content?'200 · HTML':'200 · empty'):'HTTP '+(s.status||0))+'</span>'+
+        '<span class="g"><b>/property/'+esc(String(s.id).slice(0,8))+'…/</b><span>'+s.ms+'ms · '+Math.round(s.bytes/1024)+' KB</span></span>'+
+        '<a class="btn sm ghost" href="'+esc(s.url)+'" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i></a></div>';
+    }).join('')+'</div>'+(R.sitemap?'<div class="row" style="margin-top:9px"><span class="tag '+(R.sitemap.listings>0?'g':'a')+'">sitemap</span><span class="g"><b>'+R.sitemap.listings+' listing URLs</b><span>'+R.sitemap.total+' total entries declared</span></span></div>':'');
+  } else {
+    $('statics').innerHTML='<div class="empty"><i class="fas fa-file-code"></i><b>No pages tested</b><p>Once listings are readable, each /property/&lt;id&gt;/ URL is fetched to confirm real HTML was generated at build time.</p></div>';
+  }
+}
+
+function report(){
+  return{generated:new Date().toISOString(),origin:ORIGIN,session:R.user?R.user.email:null,gates:gateState(),
+    counts:{totalAnon:R.totalAnon,totalAuth:R.totalAuth,liveAnon:R.liveAnon,nullAnon:R.nullAnon,pausedAnon:R.pausedAnon,liveOrNullAnon:R.liveOrNullAnon},
+    columns:R.cols?Object.keys(R.cols).reduce(function(a,k){a[k]=R.cols[k].ok;return a},{}):null,
+    profiles:{anon:R.profAnon,session:R.profAuth},staticPages:R.static||[],sitemap:R.sitemap||null,
+    verdict:$('verdict').textContent.trim(),explanation:$('hSub').textContent};
+}
+function boot(){
+  if(!window.supabase){toast('Supabase SDK failed to load','bad');return}
+  var noop={getItem:function(){return null},setItem:function(){},removeItem:function(){}};
+  session=window.supabase.createClient(API,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  anon=mkAnon();
+  loadCfg();renderRail();paint();renderWho();
+  session.auth.getSession().then(function(s){R.user=(s.data&&s.data.session&&s.data.session.user)||null;renderWho()});
+  try{var last=JSON.parse(localStorage.getItem('ph_doc_last')||'null');
+    if(last&&last.R){R=last.R;verdict();paint();renderWho();
+      $('hSub').textContent='Previous diagnosis from '+new Date(last.at).toLocaleString()+'. '+$('hSub').textContent}}catch(e){}
+  $('runBtn').onclick=diagnose;
+  $('cpyBtn').onclick=async function(){
+    var r=report(),L=[];
+    L.push('Listing visibility diagnosis — '+ORIGIN);
+    L.push(new Date().toLocaleString());L.push('');
+    L.push(r.verdict);L.push(r.explanation);L.push('');
+    GATES.forEach(function(g){var s=r.gates[g.id];L.push(g.n+' · '+g.t+': '+s.v+' ('+s.st+')')});
+    L.push('');
+    if(r.columns){L.push('Columns missing: '+(Object.keys(r.columns).filter(function(k){return !r.columns[k]}).join(', ')||'none'))}
+    var fix=$('fix').textContent.trim();if(fix)L.push(''),L.push(fix);
+    try{await navigator.clipboard.writeText(L.join('\n'));toast('Diagnosis copied','ok')}catch(e){toast('Clipboard blocked — use Export','bad')}
+  };
+  $('expBtn').onclick=function(){
+    var b=new Blob([JSON.stringify(report(),null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='listing-visibility-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1500);toast('Exported','ok');
+  };
+  $('rstBtn').onclick=function(){PROBES.forEach(function(p){p.on=true});CFG={tmo:12,sample:6};saveCfg();renderRail();toast('Reset','info')};
+  $('pT').oninput=function(){CFG.tmo=Number(this.value);$('vT').textContent=this.value+'s';saveCfg()};
+  $('pS').oninput=function(){CFG.sample=Number(this.value);$('vS').textContent=this.value;saveCfg()};
+  $('mob').onclick=function(){$('rail').classList.add('on');$('scrim').classList.add('on')};
+  $('scrim').onclick=function(){$('rail').classList.remove('on');$('scrim').classList.remove('on')};
+  document.addEventListener('keydown',function(e){
+    if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+    if(e.key.toLowerCase()==='r'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();diagnose()}
+    if(e.key==='Escape'){$('rail').classList.remove('on');$('scrim').classList.remove('on')}
+  });
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
+</html>
