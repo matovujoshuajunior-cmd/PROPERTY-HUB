@@ -30,27 +30,27 @@ export default function VerificationPanel({ properties, walletBalance, onSuccess
     e.preventDefault();
     if (!selectedProperty) return;
     setSubmitting(true);
-    setStatus({ type: 'info', text: 'Processing payment...' });
+    setStatus({ type: 'info', text: 'Submitting for free verification...' });
 
     try {
-      const { error: walletError } = await supabase.rpc('deduct_wallet', {
-        p_user_id: selectedProperty.owner_id,
-        p_amount: VERIFICATION_FEE,
-        p_type: 'verification_fee',
-        p_reference: selectedProperty.id,
-        p_description: 'Property verification fee'
-      });
-      if (walletError) throw new Error(walletError.message);
+      await (await import('../lib/verification')).submitVerificationRequest(
+        selectedProperty.id,
+        selectedProperty.owner_id,
+        selectedProperty.property_type,
+        formData
+      );
 
-      await supabase.from('property_verification_requests').insert({
-        property_id: selectedProperty.id,
-        broker_id: selectedProperty.owner_id,
-        submitted_data: formData,
-        fee_amount: VERIFICATION_FEE,
-        fee_paid: true,
-        status: 'pending'
-      });
-
+      setStatus({ type: 'success', text: '✅ Submitted for free verification! Your property will be reviewed within 24h.' });
+      setTimeout(() => {
+        setSelectedProperty(null);
+        onSuccess();
+      }, 2000);
+    } catch (err: any) {
+      setStatus({ type: 'error', text: '❌ ' + err.message });
+    } finally {
+      setSubmitting(false);
+    }
+  };
       await supabase.from('properties').update({ verification_status: 'pending' }).eq('id', selectedProperty.id);
 
       setStatus({ type: 'success', text: '✅ Submitted! Your property will be reviewed within 24h.' });
