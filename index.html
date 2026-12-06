@@ -55,5 +55,18 @@
 <body class="bg-slate-50 text-slate-800 antialiased">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
+  <script>
+  (function() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var p = params.get('p');
+      if (p) {
+        var decoded = decodeURIComponent(p);
+        if (decoded.charAt(0) !== '/') decoded = '/' + decoded;
+        history.replaceState(null, '', decoded);
+      }
+    } catch (e) { console.warn('Route normalization failed:', e); }
+  })();
+</script>
 </body>
 </html>
