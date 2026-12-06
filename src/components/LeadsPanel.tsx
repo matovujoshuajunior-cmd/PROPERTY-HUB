@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { formatPrice, type Lead } from '../lib/api';
+import { type Lead } from '../lib/api';
 
 interface LeadsPanelProps {
   leads: Lead[];
@@ -20,7 +20,6 @@ export default function LeadsPanel({ leads, loading, walletBalance, onRefresh, o
     if (!confirm(`Unlock this lead for ${lead.cost.toLocaleString()} UGX?`)) return;
     setActionLoading(lead.id);
     try {
-      // Deduct wallet
       const { error: walletError } = await supabase.rpc('deduct_wallet', {
         p_user_id: lead.broker_id,
         p_amount: lead.cost,
@@ -30,7 +29,6 @@ export default function LeadsPanel({ leads, loading, walletBalance, onRefresh, o
       });
       if (walletError) throw new Error(walletError.message || 'Insufficient wallet balance');
 
-      // Update lead
       const { error } = await supabase.from('lead_requests').update({
         status: 'approved',
         approved_at: new Date().toISOString(),
