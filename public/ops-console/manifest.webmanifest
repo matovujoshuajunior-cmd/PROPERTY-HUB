@@ -1,0 +1,18 @@
+{
+  "id": "/ops-console/",
+  "name": "Property Hub Operations",
+  "short_name": "Ops Console",
+  "description": "Restricted operations console for Property Hub Uganda.",
+  "start_url": "/ops-console/",
+  "scope": "/ops-console/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
