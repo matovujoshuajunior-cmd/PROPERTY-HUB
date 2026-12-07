@@ -1,12 +1,18 @@
-import { createClient } from '@supabase/supabase-js';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { deflateSync } from 'node:zlib';
 
+const API = 'https://ubkgovgoifgpazkapaxi.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVia2dvdmdvaWZncGF6a2FwYXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTExOTEsImV4cCI6MjEwMzI4NzE5MX0.upcDE6ucde7lsrPfPssWhoK54PNRDW701tkt2H4hP0A';
+const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, Accept: 'application/json' };
+async function rest(q) {
+  const r = await fetch(API + '/rest/v1/' + q, { headers: H });
+  if (!r.ok) throw new Error('REST ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  return r.json();
+}
 const SITE = 'https://propertyhub.dpdns.org';
 const D = 'dist';
 const DAY = new Date().toISOString().slice(0, 10);
-const sb = createClient('https://ubkgovgoifgpazkapaxi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVia2dvdmdvaWZncGF6a2FwYXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTExOTEsImV4cCI6MjEwMzI4NzE5MX0.upcDE6ucde7lsrPfPssWhoK54PNRDW701tkt2H4hP0A');
 const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const N = (n) => Number(n) || 0;
 const M = (n) => (N(n) > 0 ? N(n).toLocaleString('en-US') + ' UGX' : 'Price on request');
@@ -38,29 +44,27 @@ function page(o, assets) {
   return h + assets + '<style>' + CSS + '</style>' + ld + '</head><body><div id="root">' + o.body + '</div></body></html>';
 }
 function png() {
-  const W = 1200, H = 630, p = Buffer.alloc(W * H * 3);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = x / W * 0.6 + y / H * 0.4, i = (y * W + x) * 3; p[i] = 30 + t * 40 | 0; p[i + 1] = 27 + t * 140 | 0; p[i + 2] = 75 + t * 158 | 0; }
-  const R = (x0, y0, w, h, c) => { for (let y = y0; y < y0 + h && y < H; y++) for (let x = x0; x < x0 + w && x < W; x++) { const i = (y * W + x) * 3; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; } };
-  [[60, 330, 92], [176, 250, 112], [312, 382, 80], [416, 292, 120], [560, 352, 96], [684, 214, 132], [840, 330, 100], [966, 392, 86], [1076, 272, 116]].forEach((t) => R(t[0], t[1], t[2], H - t[1], [40, 44, 110]));
+  const W = 1200, Hh = 630, p = Buffer.alloc(W * Hh * 3);
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const t = x / W * 0.6 + y / Hh * 0.4, i = (y * W + x) * 3; p[i] = 30 + t * 40 | 0; p[i + 1] = 27 + t * 140 | 0; p[i + 2] = 75 + t * 158 | 0; }
+  const R = (x0, y0, w, hh, c) => { for (let y = y0; y < y0 + hh && y < Hh; y++) for (let x = x0; x < x0 + w && x < W; x++) { const i = (y * W + x) * 3; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; } };
+  [[60, 330, 92], [176, 250, 112], [312, 382, 80], [416, 292, 120], [560, 352, 96], [684, 214, 132], [840, 330, 100], [966, 392, 86], [1076, 272, 116]].forEach((t) => R(t[0], t[1], t[2], Hh - t[1], [40, 44, 110]));
   R(72, 120, 640, 16, [255, 255, 255]); R(72, 164, 520, 16, [255, 255, 255]); R(72, 392, 200, 60, [16, 185, 129]); R(292, 392, 200, 60, [245, 158, 11]); R(512, 392, 200, 60, [255, 255, 255]);
-  const raw = Buffer.alloc(H * (W * 3 + 1));
-  for (let y = 0; y < H; y++) { raw[y * (W * 3 + 1)] = 0; p.copy(raw, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3); }
+  const raw = Buffer.alloc(Hh * (W * 3 + 1));
+  for (let y = 0; y < Hh; y++) { raw[y * (W * 3 + 1)] = 0; p.copy(raw, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3); }
   const T = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
   const crc = (b) => { let c = 0xffffffff; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
   const ch = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t, 'ascii'), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
-  const ih = Buffer.alloc(13); ih.writeUInt32BE(W, 0); ih.writeUInt32BE(H, 4); ih[8] = 8; ih[9] = 2;
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(W, 0); ih.writeUInt32BE(Hh, 4); ih[8] = 8; ih[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ih), ch('IDAT', deflateSync(raw, { level: 9 })), ch('IEND', Buffer.alloc(0))]);
 }
 
 if (!existsSync(join(D, 'index.html'))) { console.error('dist/index.html missing'); process.exit(1); }
 const shell = readFileSync(join(D, 'index.html'), 'utf8');
 const assets = (shell.slice(0, shell.indexOf('</head>')).match(/<script[^>]*type="module"[^>]*><\/script>|<link[^>]*rel="(?:stylesheet|modulepreload)"[^>]*>/g) || []).map((t) => t.replace(/(src|href)="\.?\/?assets\//g, '$1="/assets/')).join('');
-const pr = await sb.from('properties').select('*').or('is_paused.is.null,is_paused.eq.false').order('created_at', { ascending: false }).limit(2000);
-if (pr.error) { console.error('properties query failed: ' + pr.error.message); process.exit(1); }
-const rows = pr.data || [];
+const rows = await rest('properties?select=*&or=' + encodeURIComponent('(is_paused.is.null,is_paused.eq.false)') + '&order=created_at.desc&limit=2000');
 const ids = [...new Set(rows.map((p) => p.owner_id).filter(Boolean))];
-const bk = {};
-if (ids.length) { const r = await sb.from('profiles').select('*').in('id', ids); (r.data || []).forEach((b) => { bk[b.id] = b; }); }
+let bk = {};
+if (ids.length) { const bs = await rest('profiles?select=*&id=in.(' + ids.join(',') + ')'); bs.forEach((b) => { bk[b.id] = b; }); }
 const props = rows.map((p) => Object.assign({}, p, { broker: bk[p.owner_id] || null }));
 let n = 0;
 const W = (rel, html) => { const f = join(D, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); n++; };
