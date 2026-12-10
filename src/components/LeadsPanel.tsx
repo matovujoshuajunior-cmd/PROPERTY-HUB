@@ -14,7 +14,7 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
   const unlock = async (l: Lead) => {
     const cost = Number(l.cost || 0);
     if (wallet < cost) { setError(`You need ${formatPrice(cost)} in your wallet to unlock this lead.`); return; }
-    if (!confirm(`Unlock this lead for ${formatPrice(cost)}?`)) return;
+    if (!confirm('Unlock this lead? The property will remain paused for exclusive negotiation.')) return;
     setBusyId(l.id); setError(null);
     try {
       const { error: wErr } = await supabase.rpc('deduct_wallet', {
@@ -51,6 +51,7 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
         await sendSms(l.visitor_whatsapp, `Approved! Broker: ${me?.business_name || 'Broker'}. ${link ? 'Chat: ' + link : ''}`);
       }
       setContact({ ...l, status: 'approved' });
+      alert(`✅ Lead unlocked!\n\n⚠️ The property remains AUTO-PAUSED to prevent duplicate inquiries while you negotiate.\nYou can manually click "Resume" on the property card if the deal falls through.\n\nVisitor: ${l.visitor_name}`);
       onRefresh();
     } catch (err: any) {
       setError(err?.message || 'Could not unlock this lead.');
@@ -58,17 +59,24 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
   };
 
   const reject = async (l: Lead) => {
-    if (!confirm('Reject this lead? The visitor will be told and shown alternatives.')) return;
+    if (!confirm('Reject this lead? The property will be auto-resumed for other visitors.')) return;
     setBusyId(l.id); setError(null);
     try {
       const { error: rErr } = await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', l.id);
       if (rErr) throw rErr;
+
+      // 🔓 AUTO-RESUME: Lead is dead, property becomes visible to the public again
+      if (l.property_id) {
+        await supabase.from('properties').update({ is_paused: false }).eq('id', l.property_id);
+      }
+
       if (l.visitor_email) {
         const area = (l.properties?.address || 'Kampala').split(',')[0].trim();
         await sendEmail(l.visitor_email, 'About your property request',
           `Hello ${l.visitor_name},\n\nThe broker could not take your request for "${l.properties?.title || 'the property'}".\n` +
           `It may already be rented.\n\nSee similar options in ${area}:\n${SITE_URL}/properties?q=${encodeURIComponent(area)}\n\n— Property Hub`);
       }
+      alert('✅ Lead rejected.\n\nThe property has been auto-resumed and is now visible to other visitors.');
       onRefresh();
     } catch (err: any) {
       setError(err?.message || 'Could not reject this lead.');
