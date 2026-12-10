@@ -5,7 +5,7 @@ import PropertyCard from '../components/PropertyCard';
 import ReviewModal from '../components/ReviewModal';
 import ReportModal from '../components/ReportModal';
 import { fetchBrokerById, fetchBrokerListings, isTrustedBroker, type Broker, type Property } from '../lib/api';
-import { SITE_URL, waLink } from '../lib/supabase';
+import { SITE_URL } from '../lib/supabase'; // ← waLink removed
 
 export default function BrokerProfilePage() {
   const { id = '' } = useParams();
@@ -75,11 +75,7 @@ export default function BrokerProfilePage() {
               <button onClick={() => { setWrite(true); setReviews(true); }} className="bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-semibold transition">
                 <i className="fas fa-pen mr-2" />Rate broker
               </button>
-              {waLink(broker.phone) && (
-                <a href={waLink(broker.phone)} target="_blank" rel="noreferrer" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold transition">
-                  <i className="fab fa-whatsapp mr-2" />WhatsApp
-                </a>
-              )}
+              {/* WhatsApp button removed — contact details only revealed after lead unlock */}
               <button onClick={() => setReport(true)} className="bg-rose-500 hover:bg-rose-600 text-white px-5 py-3 rounded-xl font-semibold transition">
                 <i className="fas fa-flag mr-2" />Report
               </button>
