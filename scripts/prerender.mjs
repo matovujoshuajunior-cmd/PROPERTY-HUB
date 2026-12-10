@@ -5,23 +5,40 @@ import { deflateSync } from 'node:zlib';
 const API = 'https://ubkgovgoifgpazkapaxi.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVia2dvdmdvaWZncGF6a2FwYXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTExOTEsImV4cCI6MjEwMzI4NzE5MX0.upcDE6ucde7lsrPfPssWhoK54PNRDW701tkt2H4hP0A';
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, Accept: 'application/json' };
+
 async function rest(q) {
   const r = await fetch(API + '/rest/v1/' + q, { headers: H });
   if (!r.ok) throw new Error('REST ' + r.status + ' ' + (await r.text()).slice(0, 300));
   return r.json();
 }
+
 const SITE = 'https://propertyhub.dpdns.org';
 const D = 'dist';
 const DAY = new Date().toISOString().slice(0, 10);
+
 const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const N = (n) => Number(n) || 0;
 const M = (n) => (N(n) > 0 ? N(n).toLocaleString('en-US') + ' UGX' : 'Price on request');
 const L = (t) => (t === 'rental' ? 'For Rent' : t === 'guesthouse' ? 'Guesthouse' : 'For Sale');
 const A = (a) => String(a || 'Uganda').split(',')[0].trim() || 'Uganda';
 const IMG = (p) => (Array.isArray(p.media_urls) ? p.media_urls : p.media_urls ? [p.media_urls] : []).filter((u) => typeof u === 'string' && u.indexOf('http') === 0);
+
 const CSS = '.ssr{max-width:1200px;margin:0 auto;padding:26px 18px 60px;font-family:Inter,system-ui,sans-serif;color:#1e293b}.ssr a{color:#4338ca;text-decoration:none}.ssr h1{font-size:32px;font-weight:800;line-height:1.18;margin:0 0 8px}.ssr h2{font-size:20px;font-weight:800;margin:30px 0 12px}.ssr .lede{font-size:16px;color:#475569;max-width:760px;margin:0 0 18px}.ssr .crumb{font-size:13px;color:#64748b;margin-bottom:14px}.ssr .price{font-size:30px;font-weight:800;color:#4338ca;margin:10px 0}.ssr .pill{display:inline-block;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:800;padding:4px 11px;border-radius:99px;margin:0 6px 6px 0}.ssr .ok{background:#d1fae5;color:#065f46}.ssr .warn{background:#fef3c7;color:#92400e}.ssr .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.ssr .card{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#fff}.ssr .card img{width:100%;height:190px;object-fit:cover;display:block;background:#eef2ff}.ssr .card .b{padding:14px}.ssr .card h3{margin:0 0 4px;font-size:16px}.ssr .card .p{color:#4338ca;font-weight:800}.ssr .card .a{color:#64748b;font-size:13px;margin-top:3px}.ssr .gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.ssr .gal img{width:100%;height:180px;object-fit:cover;border-radius:12px}.ssr .safe{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:16px;margin-top:24px}.ssr .safe ol{margin:8px 0 0 20px}.ssr .safe li{font-size:14px;color:#065f46;margin-bottom:5px}.ssr ul.links{list-style:none;padding:0;display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));font-size:14px}';
+
 const SAFE = '<div class="safe"><strong>Before you pay anything</strong><ol><li>View the property in person, in daylight.</li><li>Meet the landlord or broker at the property itself.</li><li>Test the water, the meter and the locks yourself.</li><li>Only pay after a written agreement is signed.</li></ol></div>';
-const G = [['single-rooms-near-makerere', 'Single rooms near Makerere University'], ['hostels-near-mulago', 'Hostels near Mulago Hospital'], ['cheap-rooms-kikoni', 'Cheap rooms for rent in Kikoni'], ['rooms-wandegeya', 'Rooms for rent in Wandegeya'], ['student-hostels-katanga', 'Student hostels in Katanga'], ['apartments-naalya', '2 bedroom apartments in Naalya'], ['apartments-ntinda', 'Apartments for rent in Ntinda'], ['rentals-bukoto', 'Houses and apartments in Bukoto'], ['bungalows-kisaasi', 'Bungalows for sale in Kisaasi'], ['guesthouses-entebbe-airport', 'Guesthouses near Entebbe Airport']];
+
+const G = [
+  ['single-rooms-near-makerere', 'Single rooms near Makerere University'],
+  ['hostels-near-mulago', 'Hostels near Mulago Hospital'],
+  ['cheap-rooms-kikoni', 'Cheap rooms for rent in Kikoni'],
+  ['rooms-wandegeya', 'Rooms for rent in Wandegeya'],
+  ['student-hostels-katanga', 'Student hostels in Katanga'],
+  ['apartments-naalya', '2 bedroom apartments in Naalya'],
+  ['apartments-ntinda', 'Apartments for rent in Ntinda'],
+  ['rentals-bukoto', 'Houses and apartments in Bukoto'],
+  ['bungalows-kisaasi', 'Bungalows for sale in Kisaasi'],
+  ['guesthouses-entebbe-airport', 'Guesthouses near Entebbe Airport']
+];
 const GL = '<ul class="links">' + G.map((g) => '<li><a href="/guides/' + g[0] + '/">' + E(g[1]) + '</a></li>').join('') + '</ul>';
 const BC = (i) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: i.map((x, k) => ({ '@type': 'ListItem', position: k + 1, name: x[0], item: SITE + x[1] })) });
 
@@ -33,6 +50,7 @@ function card(p, b) {
   if (b) h += '<div class="a"><a href="/broker/' + b.id + '/">' + E(b.business_name || 'Broker') + '</a></div>';
   return h + '</div></article>';
 }
+
 function page(o, assets) {
   const ld = (o.schemas || []).map((s) => '<script type="application/ld+json">' + JSON.stringify(s) + '<\/script>').join('');
   let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />';
@@ -43,6 +61,7 @@ function page(o, assets) {
   h += '<script>(function(){try{var p=new URLSearchParams(location.search).get("p");if(p){var d=decodeURIComponent(p);if(d.charAt(0)!=="/")d="/"+d;history.replaceState(null,"",d);}}catch(e){}})();<\/script>';
   return h + assets + '<style>' + CSS + '</style>' + ld + '</head><body><div id="root">' + o.body + '</div></body></html>';
 }
+
 function png() {
   const W = 1200, Hh = 630, p = Buffer.alloc(W * Hh * 3);
   for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const t = x / W * 0.6 + y / Hh * 0.4, i = (y * W + x) * 3; p[i] = 30 + t * 40 | 0; p[i + 1] = 27 + t * 140 | 0; p[i + 2] = 75 + t * 158 | 0; }
@@ -61,17 +80,22 @@ function png() {
 if (!existsSync(join(D, 'index.html'))) { console.error('dist/index.html missing'); process.exit(1); }
 const shell = readFileSync(join(D, 'index.html'), 'utf8');
 const assets = (shell.slice(0, shell.indexOf('</head>')).match(/<script[^>]*type="module"[^>]*><\/script>|<link[^>]*rel="(?:stylesheet|modulepreload)"[^>]*>/g) || []).map((t) => t.replace(/(src|href)="\.?\/?assets\//g, '$1="/assets/')).join('');
+
 const rows = await rest('properties?select=*&or=' + encodeURIComponent('(is_paused.is.null,is_paused.eq.false)') + '&order=created_at.desc&limit=2000');
 const ids = [...new Set(rows.map((p) => p.owner_id).filter(Boolean))];
 let bk = {};
 if (ids.length) { const bs = await rest('profiles?select=*&id=in.(' + ids.join(',') + ')'); bs.forEach((b) => { bk[b.id] = b; }); }
 const props = rows.map((p) => Object.assign({}, p, { broker: bk[p.owner_id] || null }));
 let n = 0;
+
 const W = (rel, html) => { const f = join(D, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); n++; };
 const grid = (l) => '<div class="grid">' + l.map((p) => card(p, p.broker)).join('') + '</div>';
 
+// === THIS IS THE FIXED LINE ===
+const homeLd = '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: props.length, itemListElement: props.slice(0, 20).map((p, i) => { const im = IMG(p), a = A(p.address); const o = { '@type': 'RealEstateListing', name: p.title, url: SITE + '/property/' + p.id + '/', description: p.description || L(p.property_type) + ' in ' + a + ', Uganda at ' + M(p.price_amount) + '.', address: { '@type': 'PostalAddress', streetAddress: p.address, addressLocality: a, addressCountry: 'UG' }, offers: { '@type': 'Offer', price: N(p.price_amount), priceCurrency: 'UGX', availability: 'https://schema.org/InStock', url: SITE + '/property/' + p.id + '/' } }; if (im.length) o.image = im.slice(0, 3); return { '@type': 'ListItem', position: i + 1, item: o }; }) }) + '<\/script>';
+
 const homeBody = '<div class="ssr"><h1>Houses for rent, apartments and land for sale in Uganda</h1><p class="lede">Browse ' + props.length + ' verified properties across Kampala, Wakiso, Entebbe and Mukono. Direct broker contact, no scams.</p><h2>Live listings</h2>' + (props.length ? grid(props.slice(0, 12)) : '') + '<h2>Popular property guides in Uganda</h2>' + GL + SAFE + '</div>';
-const homeLd = '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: props.length, itemListElement: props.slice(0, 20).map((p, i) => { const im = IMG(p), a = A(p.address); const o = { '@type': 'RealEstateListing', name: p.title, url: SITE + '/property/' + p.id + '/', description: p.description || L(p.property_type) + ' in ' + a + ', Uganda at ' + M(p.price_amount) + '.', address: { '@type': 'PostalAddress', streetAddress: p.address, addressLocality: a, addressCountry: 'UG' }, offers: { '@type': 'Offer', price: N(p.price_amount), priceCurrency: 'UGX', availability: 'https://schema.org/InStock', url: SITE + '/property/' + p.id + '/' } }; if (im.length) o.image = im.slice(0, 3); return { '@type': 'ListItem', position: i + 1, item: o }; }) }) + '<\/script>';d = '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: props.length, itemListElement: props.slice(0, 20).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + '/property/' + p.id + '/', name: p.title })) }) + '<\/script>';
+
 writeFileSync(join(D, 'index.html'), shell.replace(/<link[^>]*rel="canonical"[^>]*>/i, '').replace(/og-cover\.(svg|jpg)/g, 'og-cover.png').replace(/<div id="root">\s*<\/div>/, '<div id="root">' + homeBody + '</div>').replace('</head>', '<style>' + CSS + '</style><link rel="canonical" href="' + SITE + '/" />' + homeLd + '</head>')); n++;
 
 W('properties/index.html', page({ title: 'Browse ' + props.length + ' verified properties in Uganda | Property Hub', desc: 'Search verified houses for rent, apartments, guesthouses and land for sale across Kampala, Wakiso, Entebbe and Mukono.', canonical: SITE + '/properties/', schemas: [BC([['Home', '/'], ['Properties', '/properties/']])], body: '<div class="ssr"><nav class="crumb"><a href="/">Home</a> &rsaquo; Properties</nav><h1>Verified properties in Uganda</h1><p class="lede">' + props.length + ' live listings ranked by verification and broker reputation.</p>' + (props.length ? grid(props) : '') + '<h2>Browse by neighbourhood</h2>' + GL + SAFE + '</div>' }, assets));
