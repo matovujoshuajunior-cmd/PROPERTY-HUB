@@ -79,6 +79,9 @@ export function QuizModal({ open, onClose, property }: Props) {
       });
       if (insErr) throw insErr;
 
+      // 🔒 AUTO-PAUSE: Prevent duplicate leads while the broker reviews this one
+      await supabase.from('properties').update({ is_paused: true }).eq('id', property.id);
+
       const { data: broker } = await supabase.from('profiles')
         .select('business_name,email,phone').eq('id', property.owner_id).maybeSingle();
 
@@ -130,6 +133,9 @@ export function QuizModal({ open, onClose, property }: Props) {
             <h3 className="text-xl font-bold text-slate-900 mb-2">The broker has been notified</h3>
             <p className="text-slate-600 text-sm mb-6">
               Your interest in <strong>{property.title}</strong> was sent by email and SMS.
+              <br /><br />
+              ⚠️ The property is now <strong>temporarily paused</strong> to prevent duplicate inquiries while the broker reviews your request.
+              <br /><br />
               Once the broker approves, you will receive their WhatsApp number.
             </p>
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-left text-sm text-emerald-900 mb-6">
