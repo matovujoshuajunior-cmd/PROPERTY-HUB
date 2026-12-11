@@ -10,7 +10,7 @@ interface SEOProps {
 }
 
 export function SEO({ title, description, canonical, image, jsonLd, noindex }: SEOProps) {
-  const siteUrl = 'https://propertyhub.dpdns.org';
+  const siteUrl = 'https://www.propertyhubug.com';
   const fullCanonical = canonical || `${siteUrl}${window.location.pathname}`;
   const ogImage = image || `${siteUrl}/og-cover.jpg`;
 
