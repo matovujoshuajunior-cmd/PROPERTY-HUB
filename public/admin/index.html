@@ -77,7 +77,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PH Admin" />
-  <link rel="apple-touch-icon" href="https://propertyhub.dpdns.org/og-cover.svg" />
+  <link rel="apple-touch-icon" href="https://www.propertyhubug.com/og-cover.svg" />
 </head>
 <body>
 
@@ -952,10 +952,10 @@
         var subject, body;
         if (status === 'approved') {
           subject = '✅ Your listing is verified — ' + propTitle;
-          body = 'Hello ' + (brokerName || 'Broker') + ',\n\nGreat news! Your property "' + propTitle + '" has been APPROVED and is now live on Property Hub Uganda.\n\nView it: https://propertyhub.dpdns.org/property/' + propId + '\n\n— Property Hub Team';
+          body = 'Hello ' + (brokerName || 'Broker') + ',\n\nGreat news! Your property "' + propTitle + '" has been APPROVED and is now live on Property Hub Uganda.\n\nView it: https://www.propertyhubug.com/property/' + propId + '\n\n— Property Hub Team';
         } else {
           subject = '❌ Verification update — ' + propTitle;
-          body = 'Hello ' + (brokerName || 'Broker') + ',\n\nYour verification request for "' + propTitle + '" was not approved.\n\nPlease update your listing in your dashboard and re-submit.\n\nDashboard: https://propertyhub.dpdns.org/dashboard\n\n— Property Hub Team';
+          body = 'Hello ' + (brokerName || 'Broker') + ',\n\nYour verification request for "' + propTitle + '" was not approved.\n\nPlease update your listing in your dashboard and re-submit.\n\nDashboard: https://www.propertyhubug.com/dashboard\n\n— Property Hub Team';
         }
         notifResult = await sendEmailNotification(brokerEmail, subject, body, 'verification:' + reqId);
       }
@@ -1091,7 +1091,7 @@ async function buildFollowupEmail(lead, prop, broker) {
   }
 
   const token = lead.followup_token || '';
-  const link = 'https://propertyhub.dpdns.org/followup/?t=' + encodeURIComponent(token);
+  const link = 'https://www.propertyhubug.com/followup/?t=' + encodeURIComponent(token);
   const first = (lead.visitor_name || '').split(' ')[0] || 'there';
   const propTitle = prop.title || 'the property';
   const locality = (prop.address || 'Kampala').split(',')[0].trim();
@@ -1120,7 +1120,7 @@ async function buildFollowupEmail(lead, prop, broker) {
     'and it helps ' + brokerName + ' get more clients.\n\n' +
     'Don\'t want these check-ins? Just reply "STOP" and we\'ll leave you alone.\n\n' +
     '— The Property Hub Team\n' +
-    'https://propertyhub.dpdns.org';
+    'https://www.propertyhubug.com';
 
   return { subject: subject, body: body, categories: [], link: link };
 }
@@ -1318,7 +1318,7 @@ async function buildFollowupEmail(lead, prop, broker) {
           '<td><code>' + esc(p.slug) + '</code></td>' +
           '<td>' + (p.property_count || 0) + '</td>' +
           '<td>' + formatDate(p.last_updated) + '</td>' +
-          '<td><a href="https://propertyhub.dpdns.org/?seo=' + encodeURIComponent(p.slug) + '" target="_blank" class="btn-sm blue">Open</a></td>' +
+          '<td><a href="https://www.propertyhubug.com/?seo=' + encodeURIComponent(p.slug) + '" target="_blank" class="btn-sm blue">Open</a></td>' +
         '</tr>';
       });
       html += '</tbody></table>';
