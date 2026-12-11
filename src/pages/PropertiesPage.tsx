@@ -37,7 +37,7 @@ export default function PropertiesPage() {
       <Helmet>
         <title>{q ? `Properties in ${q}` : 'Browse verified properties'} | Property Hub Uganda</title>
         <meta name="description" content="Search verified houses for rent, land for sale, guesthouses and apartments across Uganda." />
-        <link rel="canonical" href="https://propertyhub.dpdns.org/properties" />
+        <link rel="canonical" href="https://www.propertyhubug.com/properties" />
       </Helmet>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
