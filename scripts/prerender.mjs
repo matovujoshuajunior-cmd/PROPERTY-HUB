@@ -12,7 +12,7 @@ async function rest(q) {
   return r.json();
 }
 
-const SITE = 'https://propertyhub.dpdns.org';
+const SITE = 'https://www.propertyhubug.com';
 const D = 'dist';
 const DAY = new Date().toISOString().slice(0, 10);
 
