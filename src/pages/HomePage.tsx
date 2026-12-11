@@ -57,7 +57,7 @@ export default function HomePage() {
       <Helmet>
         <title>Houses for Rent, Apartments &amp; Land for Sale in Uganda | Property Hub</title>
         <meta name="description" content="Browse verified houses for rent in Kampala, apartments in Naalya, guesthouses in Entebbe and titled land for sale in Wakiso. Direct broker contact, no scams." />
-        <link rel="canonical" href="https://propertyhub.dpdns.org/" />
+        <link rel="canonical" href="https://www.propertyhubug.com/" />
       </Helmet>
 
       <section className="relative bg-slate-900 text-white overflow-hidden">
