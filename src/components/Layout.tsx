@@ -78,7 +78,7 @@ export default function Layout() {
             </p>
             <div className="flex gap-3 mt-5">
               <a href="https://wa.me/256706289135" aria-label="WhatsApp" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-emerald-600 grid place-items-center transition"><i className="fab fa-whatsapp" /></a>
-              <a href="mailto:hello@propertyhub.dpdns.org" aria-label="Email" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-indigo-600 grid place-items-center transition"><i className="fas fa-envelope" /></a>
+              <a href="mailto:hello@www.propertyhubug.com" aria-label="Email" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-indigo-600 grid place-items-center transition"><i className="fas fa-envelope" /></a>
               <a href="tel:+256706289135" aria-label="Call" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-indigo-600 grid place-items-center transition"><i className="fas fa-phone" /></a>
             </div>
           </div>
