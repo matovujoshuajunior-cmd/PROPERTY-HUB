@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Rooms for Rent in Wandegeya 2026 | Property Hub Uganda</title>
 <meta name="description" content="Find modern, verified rooms for rent in Wandegeya near Makerere University. Starting from 250,000 UGX/month. Direct broker contact." />
-<link rel="canonical" href="https://propertyhub.dpdns.org/guides/rooms-wandegeya/" />
+<link rel="canonical" href="https://www.propertyhubug.com/guides/rooms-wandegeya/" />
 <meta name="robots" content="index, follow" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -84,10 +84,10 @@
       if (data && data.length > 0) {
         container.innerHTML = data.map(p => {
           const price = Number(p.price_amount || 0).toLocaleString('en-US') + ' UGX';
-          const img = (p.media_urls && p.media_urls[0]) ? p.media_urls[0] : 'https://propertyhub.dpdns.org/og-cover.jpg';
+          const img = (p.media_urls && p.media_urls[0]) ? p.media_urls[0] : 'https://www.propertyhubug.com/og-cover.jpg';
           const brokerName = p.broker?.business_name || 'Property Partner';
           const isVerified = p.verification_status === 'approved' ? '<span class="badge-verified">VERIFIED</span>' : '';
-          return `<article class="property-card"><a href="/property/${p.id}" class="img-wrap"><img src="${img}" alt="${p.title}" loading="lazy" onerror="this.src='https://propertyhub.dpdns.org/og-cover.jpg'" />${isVerified}<span class="type-badge">${p.property_type}</span></a><div class="card-body"><h3 class="card-title"><a href="/property/${p.id}">${p.title}</a></h3><p class="card-price">${price}</p><p class="card-location">📍 ${p.address}</p><div class="card-footer"><a href="/broker/${p.broker?.id || '#'}" class="card-broker">👤 ${brokerName}</a><a href="/property/${p.id}" class="card-details">Details →</a></div></div></article>`;
+          return `<article class="property-card"><a href="/property/${p.id}" class="img-wrap"><img src="${img}" alt="${p.title}" loading="lazy" onerror="this.src='https://www.propertyhubug.com/og-cover.jpg'" />${isVerified}<span class="type-badge">${p.property_type}</span></a><div class="card-body"><h3 class="card-title"><a href="/property/${p.id}">${p.title}</a></h3><p class="card-price">${price}</p><p class="card-location">📍 ${p.address}</p><div class="card-footer"><a href="/broker/${p.broker?.id || '#'}" class="card-broker">👤 ${brokerName}</a><a href="/property/${p.id}" class="card-details">Details →</a></div></div></article>`;
         }).join('');
       } else {
         container.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:2rem;color:#64748b">No verified listings found in ${searchArea} right now. <a href="/properties" style="color:#4f46e5;font-weight:600">Browse all properties</a></p>`;
