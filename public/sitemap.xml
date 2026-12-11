@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Main -->
-  <url><loc>https://propertyhub.dpdns.org/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/properties</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.propertyhubug.com/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.propertyhubug.com/properties</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
   
   <!-- Broker Funnel -->
-  <url><loc>https://propertyhub.dpdns.org/brokers/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.propertyhubug.com/brokers/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   
   <!-- Guides Directory -->
-  <url><loc>https://propertyhub.dpdns.org/guides/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   
   <!-- Student & Budget -->
-  <url><loc>https://propertyhub.dpdns.org/guides/single-rooms-near-makerere/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/hostels-near-mulago/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/cheap-rooms-kikoni/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/rooms-wandegeya/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/student-hostels-katanga/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/single-rooms-near-makerere/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/hostels-near-mulago/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/cheap-rooms-kikoni/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/rooms-wandegeya/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/student-hostels-katanga/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   
   <!-- Mid-Range -->
-  <url><loc>https://propertyhub.dpdns.org/guides/apartments-naalya/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/apartments-ntinda/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/guides/rentals-bukoto/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/apartments-naalya/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/apartments-ntinda/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/rentals-bukoto/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   
   <!-- Luxury & Sales -->
-  <url><loc>https://propertyhub.dpdns.org/guides/bungalows-kisaasi/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/bungalows-kisaasi/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   
   <!-- Short Stays -->
-  <url><loc>https://propertyhub.dpdns.org/guides/guesthouses-entebbe-airport/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.propertyhubug.com/guides/guesthouses-entebbe-airport/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   
   <!-- Trust & Legal -->
-  <url><loc>https://propertyhub.dpdns.org/about.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/contact.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/terms.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://propertyhub.dpdns.org/privacy.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.propertyhubug.com/about.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.propertyhubug.com/contact.html</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.propertyhubug.com/terms.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.propertyhubug.com/privacy.html</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
