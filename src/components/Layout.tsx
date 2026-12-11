@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Chatbot from './Chatbot';
+import Logo from './Logo';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -36,9 +37,9 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-3">
-          <Link to="/" className="text-xl sm:text-2xl font-extrabold text-slate-900 shrink-0">
-            🏠 Property<span className="text-indigo-600">Hub</span>
-          </Link>
+         <Link to="/" className="flex items-center gap-2 no-underline">
+  <Logo className="text-slate-900 dark:text-white" />
+</Link>
           <nav className="hidden md:flex items-center gap-1 ml-4">
             <NavLink to="/" className={link} end>Home</NavLink>
             <NavLink to="/properties" className={link}>Properties</NavLink>
@@ -111,3 +112,8 @@ export default function Layout() {
     </div>
   );
 }
+// Add this import at the top:
+
+
+// ... inside the header, replace the old logo span with:
+
