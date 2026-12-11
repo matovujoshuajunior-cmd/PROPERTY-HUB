@@ -2,11 +2,11 @@
 
 > **Find your perfect space — homes, rentals, land, and guesthouses from trusted brokers across Uganda.**
 
-[![Live Site](https://img.shields.io/badge/Live-propertyhub.dpdns.org-4f46e5?style=for-the-badge)](https://propertyhub.dpdns.org/)
-[![Made in Uganda](https://img.shields.io/badge/Made%20in-Uganda%20🇺🇬-000000?style=for-the-badge)](https://propertyhub.dpdns.org/)
+[![Live Site](https://img.shields.io/badge/Live-www.propertyhubug.com-4f46e5?style=for-the-badge)](https://www.propertyhubug.com/)
+[![Made in Uganda](https://img.shields.io/badge/Made%20in-Uganda%20🇺🇬-000000?style=for-the-badge)](https://www.propertyhubug.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-[**🌍 Visit Property Hub**](https://propertyhub.dpdns.org/) · [**📊 Admin Dashboard**](https://propertyhub.dpdns.org/admin.html) · [**📧 Contact**](mailto:matovujoshuajunior@gmail.com)
+[**🌍 Visit Property Hub**](https://www.propertyhubug.com/) · [**📊 Admin Dashboard**](https://www.propertyhubug.com/admin.html) · [**📧 Contact**](mailto:matovujoshuajunior@gmail.com)
 
 ---
 
