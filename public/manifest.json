@@ -1,15 +1,18 @@
 {
   "id": "/",
   "name": "Property Hub Uganda",
-  "short_name": "Property Hub",
+  "short_name": "PropertyHub",
   "description": "Verified rentals, apartments, guesthouses and land across Uganda.",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
-  "orientation": "portrait",
+  "theme_color": "#059669",
   "icons": [
-    { "src": "/og-cover.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
