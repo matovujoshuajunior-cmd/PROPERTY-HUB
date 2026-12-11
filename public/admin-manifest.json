@@ -9,13 +9,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://propertyhub.dpdns.org/og-cover.svg",
+      "src": "https://www.propertyhubug.com/og-cover.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "https://propertyhub.dpdns.org/og-cover.svg",
+      "src": "https://www.propertyhubug.com/og-cover.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
