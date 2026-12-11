@@ -5,4 +5,4 @@ Disallow: /dashboard
 Disallow: /broker
 Disallow: /break-bread.html
 
-Sitemap: https://propertyhub.dpdns.org/sitemap.xml
+Sitemap: https://www.propertyhubug.com/sitemap.xml
