@@ -4,49 +4,332 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Break-Bread Room | Property Hub Uganda</title>
+  <title>Partner Invite | Property Hub Uganda</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
-    :root { --bg-dark: #090d16; --card-bg: #111827; --border-subtle: #1f2937; --border-hover: #f59e0b; --accent: #f59e0b; --accent-hover: #d97706; --text-main: #f9fafb; --text-muted: #9ca3af; --text-soft: #d1d5db; }
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --surface: #182032;
+      --border-subtle: #1f2937;
+      --border-hover: #f59e0b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --text-soft: #d1d5db;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-dark); background-image: radial-gradient(circle at top center, #1e293b 0%, #090d16 70%); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 16px; line-height: 1.6; }
-    .brand-header { margin-bottom: 20px; text-align: center; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at top center, #1e293b 0%, #090d16 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+      line-height: 1.55;
+    }
+    .brand-header {
+      margin-bottom: 18px;
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
     .brand-header span { color: var(--accent); }
-    .room-card { background: var(--card-bg); border: 1px solid var(--border-subtle); border-radius: 16px; max-width: 480px; width: 100%; padding: 32px 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); position: relative; overflow: hidden; }
-    .progress-track { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #1f2937; }
-    .progress-fill { height: 100%; width: 25%; background: var(--accent); transition: width 0.5s ease; }
-    h1, h2 { font-size: 22px; font-weight: 700; color: var(--text-main); margin-bottom: 14px; line-height: 1.3; }
-    p { color: var(--text-soft); font-size: 15.5px; margin-bottom: 20px; }
+    .room-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: #1f2937;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .skip-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    h1, h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.28;
+    }
+    p {
+      color: var(--text-soft);
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
     .highlight-location { color: var(--accent); }
-    .context-reply { font-size: 13.5px; color: var(--accent); background: rgba(245, 158, 11, 0.08); border-left: 2px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 20px; }
-    .typewriter-box { min-height: 250px; font-size: 15.5px; line-height: 1.75; color: #f3f4f6; margin-bottom: 24px; letter-spacing: 0.1px; }
-    .cursor { display: inline-block; width: 2px; height: 18px; background-color: var(--accent); margin-left: 3px; vertical-align: middle; animation: blink 0.75s infinite; }
-    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-    .options-group { display: flex; flex-direction: column; gap: 11px; }
-    .choice-btn { width: 100%; text-align: left; background: #182032; color: var(--text-main); border: 1px solid #2d3748; padding: 14px 18px; border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; }
-    .choice-btn:hover, .choice-btn:active { border-color: var(--border-hover); background: #1e293b; transform: translateY(-1px); }
-    .choice-btn span.arrow { color: var(--accent); font-weight: 700; margin-left: 10px; }
-    .question-prompt { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
-    .cta-btn { display: block; width: 100%; text-align: center; background: var(--accent); color: #090d16; font-weight: 700; font-size: 15.5px; padding: 16px 18px; border-radius: 10px; text-decoration: none; transition: background 0.2s ease, transform 0.2s ease; margin-bottom: 10px; }
-    .cta-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .terms-micro { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; }
-    .terms-micro a { color: var(--text-soft); text-decoration: underline; }
-    .direct-negotiation { text-align: center; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 13.5px; color: var(--text-muted); }
-    .direct-links { margin-top: 8px; display: flex; justify-content: center; gap: 16px; }
-    .direct-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
-    .direct-links a:hover { text-decoration: underline; }
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid #2d3748;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .choice-btn:hover, .choice-btn:active {
+      border-color: var(--border-hover);
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+    .choice-btn span.arrow { color: var(--accent); font-weight: 700; }
+
+    /* Typewriter Attention Box */
+    .typewriter-box {
+      background: rgba(245, 158, 11, 0.06);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #f3f4f6;
+      min-height: 125px;
+      margin-bottom: 18px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 17px;
+      background-color: var(--accent);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.7s infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Revealed Offer Box */
+    .offer-box {
+      background: var(--surface);
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .offer-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .perk-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14.5px;
+      color: #f3f4f6;
+    }
+    .perk-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .check {
+      color: var(--green);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Lead Pricing Breakdown */
+    .pricing-box {
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid #263042;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .pricing-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+    .pricing-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-top: 1px solid #1f2937;
+      font-size: 13.5px;
+    }
+    .tier-row:first-of-type { border-top: none; }
+    .tier-label strong { color: var(--text-main); }
+    .tier-label span { display: block; font-size: 12px; color: var(--text-muted); }
+    .tier-price {
+      font-weight: 700;
+      color: var(--accent);
+      text-align: right;
+    }
+    .tier-price small {
+      display: block;
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .cta-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 15.5px;
+      padding: 15px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+      margin-bottom: 10px;
+    }
+    .cta-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .cta-whatsapp {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid #374151;
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      margin-bottom: 14px;
+    }
+    .cta-whatsapp:hover {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .terms-micro {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .terms-micro a {
+      color: var(--text-soft);
+      text-decoration: underline;
+    }
+    .direct-negotiation {
+      text-align: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .direct-negotiation a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .change-zone-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
     .hidden { display: none !important; }
     .fade-in { animation: fadeIn 0.45s ease forwards; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
   <div class="brand-header">Property Hub <span>Uganda</span></div>
+
   <div class="room-card">
     <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
 
+    <!-- STAGE 1: ZERO-FRICTION ZONE PICK -->
     <div id="stage-1" class="fade-in">
-      <h1>You are on Propertyhub site room</h1>
-      <p>First, confirm your area of broking operations. Do you operate from any of these locations?</p>
+      <div class="badge-row">
+        <span class="badge">Direct Broker Invite</span>
+      </div>
+      <h1>Get genuine rental clients in your area.</h1>
+      <p>Tenants are searching on <strong>propertyhubug.com</strong> daily. Select your main operating zone to unlock your free starter slot:</p>
       <div class="options-group">
         <button class="choice-btn" onclick="selectLocation('Mulago')"><span>Mulago</span><span class="arrow">→</span></button>
         <button class="choice-btn" onclick="selectLocation('Wandegeya')"><span>Wandegeya</span><span class="arrow">→</span></button>
@@ -56,111 +339,149 @@
       </div>
     </div>
 
+    <!-- STAGE 2: TYPEWRITER HOOK -> REVEALS DEAL -->
     <div id="stage-2" class="hidden">
-      <h2>Finally, a broker from <span id="picked-location-heading" class="highlight-location"></span>.</h2>
-      <p>Did you take a look at <strong>www.propertyhubug.com</strong>? How did you interpret it?</p>
-      <div class="options-group">
-        <button class="choice-btn" onclick="enterStage3('unchecked')"><span>Did not visit it</span><span class="arrow">→</span></button>
-        <button class="choice-btn" onclick="enterStage3('cards')"><span>I saw property cards, rentals, and local guides</span><span class="arrow">→</span></button>
-        <button class="choice-btn" onclick="enterStage3('purpose')"><span>I saw it, but I want to know its purpose</span><span class="arrow">→</span></button>
+      <div class="badge-row">
+        <span class="badge"><span id="picked-badge">Kampala</span> Partner Slot</span>
+        <button id="skip-typewriter" class="skip-btn" onclick="finishTypewriterNow()">Skip →</button>
       </div>
-    </div>
 
-    <div id="stage-3" class="hidden">
-      <div id="context-reply" class="context-reply"></div>
-      <div class="typewriter-box"><span id="typewriter-output"></span><span id="typewriter-cursor" class="cursor"></span></div>
-      <div id="stage-3-options" class="hidden">
-        <div class="question-prompt">Are you in?</div>
-        <div class="options-group">
-          <button class="choice-btn" onclick="enterStage4()"><span>Yes, I’m in — show me the terms</span><span class="arrow">→</span></button>
-          <button class="choice-btn" onclick="enterStage4()"><span>Tell me the exact terms first</span><span class="arrow">→</span></button>
+      <h2>Finally, a broker from <span id="picked-location-heading" class="highlight-location">your zone</span>.</h2>
+
+      <div class="typewriter-box">
+                <span id="typewriter-output"></span><span id="typewriter-cursor" class="cursor"></span>
+      </div>
+
+      <!-- REVEALED AFTER TYPEWRITER COMPLETES -->
+      <div id="revealed-deal" class="hidden">
+        <div class="offer-box">
+          <div class="offer-title">Your Zero-Friction Starter Deal</div>
+          <ul class="perk-list">
+            <li><span class="check">✓</span><span><strong>0 UGX Membership Fee</strong> — Join and keep your account active free.</span></li>
+            <li><span class="check">✓</span><span><strong>0 UGX Verification Fee</strong> — We verify your properties at zero cost.</span></li>
+            <li><span class="check">✓</span><span><strong>3 Free Listings Upfront</strong> — Upload your available rooms immediately.</span></li>
+            <li><span class="check">✓</span><span><strong>1 Free Lead Unlock</strong> — Get your first verified tenant contact free.</span></li>
+          </ul>
         </div>
-      </div>
-    </div>
 
-    <div id="stage-4" class="hidden">
-      <h2>Here is the truth right away.</h2>
-      <div class="typewriter-box" style="min-height: 190px;"><span id="stage4-typewriter-output"></span><span id="stage4-typewriter-cursor" class="cursor"></span></div>
-      <div id="stage-4-actions" class="hidden">
-        <!-- UPDATED: Directs straight to the signup form -->
-        <a href="/brokers/#signup-form" class="cta-btn">Sign Up & List 2 Free Rentals →</a>
-        <div class="terms-micro">Review full details in our <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>.</div>
-        <div class="direct-negotiation">
-          Want to discuss anything directly before signing up?
-          <div class="direct-links">
-            <a href="tel:+256706289135">📞 Call Direct</a>
-            <a id="whatsapp-link" href="https://wa.me/256706289135" target="_blank" rel="noopener">💬 WhatsApp Direct</a>
+        <div class="pricing-box">
+          <div class="pricing-header">Pay-As-You-Go Lead Unlocks (After Free Lead)</div>
+          <div class="pricing-sub">Only pay to unlock a tenant's phone number. Keep 100% of your viewing fee & commission:</div>
+
+          <div class="tier-row">
+            <div class="tier-label">
+              <strong>Hot Lead</strong>
+              <span>Ready to view & pay (UGX 150k+ rent)</span>
+            </div>
+            <div class="tier-price">
+              UGX 5,000
+              <small>1st unlock FREE</small>
+            </div>
           </div>
+
+          <div class="tier-row">
+            <div class="tier-label">
+              <strong>Warm Lead</strong>
+              <span>Active search (UGX 100k – 149k rent)</span>
+            </div>
+            <div class="tier-price">UGX 3,000</div>
+          </div>
+
+          <div class="tier-row">
+            <div class="tier-label">
+              <strong>Cold Lead</strong>
+              <span>Early inquiry / budget under 100k</span>
+            </div>
+            <div class="tier-price">UGX 1,500</div>
+          </div>
+        </div>
+
+        <a href="/brokers/#signup-form" class="cta-btn">Claim 3 Free Listings + 1 Free Lead →</a>
+        <a id="whatsapp-link" href="https://wa.me" target="_blank" rel="noopener" class="cta-whatsapp">💬 Fast-Track: Send 3 Listings on WhatsApp</a>
+
+        <div class="terms-micro">
+          Zero hidden charges. Read our <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>.
+        </div>
+
+        <div class="direct-negotiation">
+          <button type="button" class="change-zone-btn" onclick="resetZone()">← Change zone</button>
+          <a href="tel:+256706289135">📞 Call Direct: 0706 289 135</a>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    let selectedLocation = "";
-    let isTyping = false;
 
-    function selectLocation(location) {
-      selectedLocation = location;
-      document.getElementById("progress-fill").style.width = "50%";
-      document.getElementById("picked-location-heading").textContent = selectedLocation;
-      const waText = encodeURIComponent(`Hello Property Hub Uganda, I am a broker operating in ${selectedLocation} from your break-bread invite.`);
-      document.getElementById("whatsapp-link").href = `https://wa.me/256706289135?text=${waText}`;
-      document.getElementById("stage-1").classList.add("hidden");
-      const stage2 = document.getElementById("stage-2");
-      stage2.classList.remove("hidden");
-      stage2.classList.add("fade-in");
+<script>
+    let typingTimer = null;
+    let currentFullText = '';
+
+    function selectLocation(zone) {
+      document.getElementById('picked-location-heading').textContent = zone;
+      document.getElementById('picked-badge').textContent = zone;
+
+      const message = encodeURIComponent(
+        `Hello Property Hub Uganda, I am a broker operating in ${zone}. I want to claim my 3 free listings and 1 free lead unlock.`
+      );
+      document.getElementById('whatsapp-link').href = `https://wa.me{message}`;
+
+      // Reset stage 2 state
+      document.getElementById('revealed-deal').classList.add('hidden');
+      document.getElementById('revealed-deal').classList.remove('fade-in');
+      document.getElementById('typewriter-output').textContent = '';
+      document.getElementById('typewriter-cursor').style.display = 'inline-block';
+      document.getElementById('skip-typewriter').classList.remove('hidden');
+
+      document.getElementById('stage-1').classList.add('hidden');
+      const stage2 = document.getElementById('stage-2');
+      stage2.classList.remove('hidden');
+      stage2.classList.add('fade-in');
+
+      document.getElementById('progress-fill').style.width = '70%';
+
+      currentFullText = `Tenants are already searching on Property Hub Uganda for rooms in ${zone}—and our Google rental guides bring in fresh house-hunters every single day. We already have inquiries waiting, and as soon as your listings go live, we send even more direct clients straight to your phone. Here is your exact zero-friction deal:`;
+      startTypewriter(currentFullText, 16);
     }
 
-    function enterStage3(observation) {
-      if (isTyping) return;
-      document.getElementById("progress-fill").style.width = "75%";
-      document.getElementById("stage-2").classList.add("hidden");
-      const stage3 = document.getElementById("stage-3");
-      stage3.classList.remove("hidden");
-      stage3.classList.add("fade-in");
-      const replyBox = document.getElementById("context-reply");
-      if (observation === "unchecked") replyBox.textContent = "Fair enough. Read every word of what we are building:";
-      else if (observation === "cards") replyBox.textContent = "Good eye. Here is what sits behind those property cards:";
-      else replyBox.textContent = "Here is the exact truth about how we bring you clients:";
+    function startTypewriter(text, speed) {
+      if (typingTimer) clearTimeout(typingTimer);
+      const output = document.getElementById('typewriter-output');
+      let index = 0;
 
-      const pitchScript = "That is our real estate marketplace. We use that to get converting leads to brokers, and you do want leads to make a fortune in real estate. Honestly, this site is an ambitious marketplace that wants to compete on online marketing. Now we are focused on rentals from " + selectedLocation + " and those specific surrounding areas. Now, we have the site—we market it and put in place strategies to get those leads for you. And you have the rentals and properties. Together we can win in this; divided, maybe not. We are ambitious and we admire working with genuine people like you.";
-      runTypewriter(pitchScript, "typewriter-output", "typewriter-cursor", "stage-3-options");
-    }
-
-    function enterStage4() {
-      if (isTyping) return;
-      document.getElementById("progress-fill").style.width = "100%";
-      document.getElementById("stage-3").classList.add("hidden");
-      const stage4 = document.getElementById("stage-4");
-      stage4.classList.remove("hidden");
-      stage4.classList.add("fade-in");
-      const termsScript = "Sign up today and upload 2 rentals in " + selectedLocation + "—they are completely FREE for a new account. After they are converted into revenue, we will go to the real business: a verification fee for every property, and then a lead unlocking fee. We tell you the truth right away so we build on honesty.";
-      runTypewriter(termsScript, "stage4-typewriter-output", "stage4-typewriter-cursor", "stage-4-actions");
-    }
-
-    function runTypewriter(text, outputId, cursorId, revealId) {
-      isTyping = true;
-      const output = document.getElementById(outputId);
-      const cursor = document.getElementById(cursorId);
-      const revealBlock = document.getElementById(revealId);
-      function step(index) {
+      function typeNext() {
         if (index < text.length) {
-          const currentChar = text.charAt(index);
-          output.textContent += currentChar;
-          let speed = 48;
-          if (currentChar === "." || currentChar === "—") speed = 650;
-          else if (currentChar === "," || currentChar === ";" || currentChar === ":") speed = 320;
-          setTimeout(() => step(index + 1), speed);
+          output.textContent += text.charAt(index);
+          index++;
+          typingTimer = setTimeout(typeNext, speed);
         } else {
-          isTyping = false;
-          cursor.style.display = "none";
-          revealBlock.classList.remove("hidden");
-          revealBlock.classList.add("fade-in");
+          revealDeal();
         }
       }
-      step(0);
+      typeNext();
+    }
+
+    function finishTypewriterNow() {
+      if (typingTimer) clearTimeout(typingTimer);
+      document.getElementById('typewriter-output').textContent = currentFullText;
+      revealDeal();
+    }
+
+    function revealDeal() {
+      document.getElementById('typewriter-cursor').style.display = 'none';
+      document.getElementById('skip-typewriter').classList.add('hidden');
+      document.getElementById('progress-fill').style.width = '100%';
+
+      const deal = document.getElementById('revealed-deal');
+      deal.classList.remove('hidden');
+      deal.classList.add('fade-in');
+    }
+
+    function resetZone() {
+      if (typingTimer) clearTimeout(typingTimer);
+      document.getElementById('stage-2').classList.add('hidden');
+      const stage1 = document.getElementById('stage-1');
+      stage1.classList.remove('hidden');
+      stage1.classList.add('fade-in');
+      document.getElementById('progress-fill').style.width = '35%';
     }
   </script>
-</body>
-</html>
