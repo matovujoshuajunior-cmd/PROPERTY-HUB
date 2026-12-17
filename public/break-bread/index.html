@@ -257,25 +257,6 @@
       background: var(--accent-hover);
       transform: translateY(-1px);
     }
-    .cta-whatsapp {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid #374151;
-      font-weight: 600;
-      font-size: 14.5px;
-      padding: 13px 16px;
-      border-radius: 10px;
-      text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
-      margin-bottom: 14px;
-    }
-    .cta-whatsapp:hover {
-      border-color: var(--green);
-      background: rgba(16, 185, 129, 0.08);
-    }
     .terms-micro {
       text-align: center;
       font-size: 12px;
@@ -397,7 +378,6 @@
         </div>
 
         <a href="/brokers/#signup-form" class="cta-btn">Upload 3 Listings + Unlock Free 1st Lead</a>
-        <a id="whatsapp-link" href="https://wa.me/256766960262" target="_blank" rel="noopener" class="cta-whatsapp">💬 Chat on WhatsApp to Claim</a>
 
         <div class="terms-micro">
           Zero hidden charges. Read our <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>.
@@ -418,12 +398,6 @@
     function selectLocation(zone) {
       document.getElementById('picked-location-heading').textContent = zone;
       document.getElementById('picked-badge').textContent = zone;
-
-      const message = encodeURIComponent(
-        `Hello Property Hub Uganda, I am a broker operating in ${zone}. I want to claim my 3 free listings and 1 free lead unlock.`
-      );
-      // Fixed: Added missing element to HTML and corrected the malformed WhatsApp URL
-      document.getElementById('whatsapp-link').href = `https://wa.me/256766960262?text=${message}`;
 
       // Reset stage 2 state
       document.getElementById('revealed-deal').classList.add('hidden');
