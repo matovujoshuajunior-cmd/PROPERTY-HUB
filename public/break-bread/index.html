@@ -349,7 +349,7 @@
       <h2>A broker from <span id="picked-location-heading" class="highlight-location">your zone</span>.</h2>
 
       <div class="typewriter-box">
-                <span id="typewriter-output"></span><span id="typewriter-cursor" class="cursor"></span>
+        <span id="typewriter-output"></span><span id="typewriter-cursor" class="cursor"></span>
       </div>
 
       <!-- REVEALED AFTER TYPEWRITER COMPLETES -->
@@ -365,16 +365,16 @@
         </div>
 
         <div class="pricing-box">
-          <div class="pricing-header">Pay-As-You-Go Lead Unlocks (After Your 1st Free Lead)
-Unlock fee is a small percentage of property price (for example, on a UGX 150,000 room, a Hot Lead is just UGX 5000). This covers the marketing and site maintenance costs.
-</div>
+          <div class="pricing-header">Pay-As-You-Go Lead Unlocks (After Your 1st Free Lead)</div>
+          <div class="pricing-sub">Unlock fee is a small percentage of property price (for example, on a UGX 150,000 room, a Hot Lead is just UGX 5,000). This covers the marketing and site maintenance costs.</div>
 
           <div class="tier-row">
             <div class="tier-label">
-              <strong>Hot Lead </strong>
-              <span>Ready to inspect & pay </span>
-           <strong>Costs 3.3% of property price,e.g., UGX 5,000 on a 150k room.</strong>
+              <strong>Hot Lead</strong>
+              <span>Ready to inspect & pay</span>
+              <strong>Costs 3.3% of property price, e.g., UGX 5,000 on a 150k room.</strong>
             </div>
+            <div class="tier-price">
               <small>1st unlock FREE</small>
             </div>
           </div>
@@ -382,22 +382,22 @@ Unlock fee is a small percentage of property price (for example, on a UGX 150,00
           <div class="tier-row">
             <div class="tier-label">
               <strong>Warm Lead</strong>
-              <span>Active search, ready to view soon </span>
-              <strong>Costs 2.4% of property price,e.g., UGX 3,600 on a 150k room</strong>
+              <span>Active search, ready to view soon</span>
+              <strong>Costs 2.4% of property price, e.g., UGX 3,600 on a 150k room</strong>
             </div>
           </div>
 
           <div class="tier-row">
             <div class="tier-label">
               <strong>Cold Lead</strong>
-              <span>Early inquiry / planning ahead </span>
-              <strong>Costs 1.7% of property price,e.g., UGX 2,500 on a 150k room</strong>
+              <span>Early inquiry / planning ahead</span>
+              <strong>Costs 1.7% of property price, e.g., UGX 2,500 on a 150k room</strong>
             </div>
-       
           </div>
         </div>
 
-        <a href="/brokers/#signup-form" class="cta-btn">Upload 3 Listings +unlock free 1st lead</a>
+        <a href="/brokers/#signup-form" class="cta-btn">Upload 3 Listings + Unlock Free 1st Lead</a>
+        <a id="whatsapp-link" href="https://wa.me/256766960262" target="_blank" rel="noopener" class="cta-whatsapp">💬 Chat on WhatsApp to Claim</a>
 
         <div class="terms-micro">
           Zero hidden charges. Read our <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>.
@@ -411,7 +411,6 @@ Unlock fee is a small percentage of property price (for example, on a UGX 150,00
     </div>
   </div>
 
-
 <script>
     let typingTimer = null;
     let currentFullText = '';
@@ -423,7 +422,8 @@ Unlock fee is a small percentage of property price (for example, on a UGX 150,00
       const message = encodeURIComponent(
         `Hello Property Hub Uganda, I am a broker operating in ${zone}. I want to claim my 3 free listings and 1 free lead unlock.`
       );
-      document.getElementById('whatsapp-link').href = `https://wa.me{message}`;
+      // Fixed: Added missing element to HTML and corrected the malformed WhatsApp URL
+      document.getElementById('whatsapp-link').href = `https://wa.me/256766960262?text=${message}`;
 
       // Reset stage 2 state
       document.getElementById('revealed-deal').classList.add('hidden');
@@ -485,3 +485,5 @@ Unlock fee is a small percentage of property price (for example, on a UGX 150,00
       document.getElementById('progress-fill').style.width = '35%';
     }
   </script>
+</body>
+</html>
