@@ -25,9 +25,23 @@ jobs:
           node-version: '20'
 
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Resolve base path
+        id: base
+        run: |
+          if [ -f public/CNAME ] || [ -f CNAME ]; then
+            echo "value=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build and prerender
+        env:
+          VITE_BASE: ${{ steps.base.outputs.value }}
+          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL || 'https://www.propertyhubug.com' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ubkgovgoifgpazkapaxi.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Verify output
@@ -36,8 +50,10 @@ jobs:
           test -f dist/index.html
           test -f dist/sitemap.xml
           test -f dist/robots.txt
+          test -f dist/.nojekyll
           echo "listing pages : $(find dist/property -name index.html 2>/dev/null | wc -l)"
           echo "broker pages  : $(find dist/broker -name index.html 2>/dev/null | wc -l)"
+          echo "guide pages   : $(find dist/guides -name index.html 2>/dev/null | wc -l)"
           echo "sitemap urls  : $(grep -c '<loc>' dist/sitemap.xml || true)"
           if [ -f dist/_prerender-report.json ]; then cat dist/_prerender-report.json; fi
           if [ ! -f dist/og-cover.png ]; then echo "warning: og-cover.png missing"; fi
