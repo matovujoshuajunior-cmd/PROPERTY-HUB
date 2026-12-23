@@ -15,7 +15,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "react-helmet-async": ["src/lib/helmet-shim.tsx"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }
