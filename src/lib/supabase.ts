@@ -27,5 +27,5 @@ export const supabase: SupabaseClient =
       },
     }
   ));
-
+export const FALLBACK_IMAGE = "https://placehold.co/600x400/e2e8f0/475569?text=No+Image+Available";
 export default supabase;
