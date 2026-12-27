@@ -49,12 +49,24 @@ export function PropertyCard({
 
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-slate-900 text-base line-clamp-1">
+          <h3 className="font-semibold text-slate-900 text-base line-clamp-1 flex-1">
             <Link to={`/property/${p.id}`} className="hover:text-indigo-700">{p.title}</Link>
           </h3>
-          {dashboard
-            ? <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badge.c}`}>{badge.t}</span>
-            : isTrustedBroker(p.broker) && <span className="badge-trusted shrink-0"><i className="fas fa-star" /> Trusted</span>}
+          
+          {/* DYNAMIC BROKER BADGE: Shows "Trusted" or "New" */}
+          {dashboard ? (
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badge.c}`}>{badge.t}</span>
+          ) : p.broker ? (
+            isTrustedBroker(p.broker) ? (
+              <span className="badge-trusted shrink-0" title="Trusted Broker with 5+ positive reviews">
+                <i className="fas fa-star" /> Trusted
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0" title="Identity verified. New to the platform and building their reputation.">
+                <i className="fas fa-seedling" /> New
+              </span>
+            )
+          ) : null}
         </div>
 
         <p className="text-indigo-700 font-extrabold text-lg mt-1 num">
