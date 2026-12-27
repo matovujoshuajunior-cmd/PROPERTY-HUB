@@ -15,49 +15,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install
-        run: npm install --no-audit --no-fund --legacy-peer-deps
-
-      - name: Resolve base path
-        id: base
-        run: |
-          if [ -f public/CNAME ] || [ -f CNAME ]; then
-            echo "value=/" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build and prerender
-        env:
-          VITE_BASE: ${{ steps.base.outputs.value }}
-          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL || 'https://www.propertyhubug.com' }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ubkgovgoifgpazkapaxi.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-        run: npm run build
-
-      - name: Verify output
+      - name: Sanity check — must be a standalone page
         run: |
           set -e
-          test -f dist/index.html
-          test -f dist/sitemap.xml
-          test -f dist/robots.txt
-          test -f dist/.nojekyll
-          echo "listing pages : $(find dist/property -name index.html 2>/dev/null | wc -l)"
-          echo "broker pages  : $(find dist/broker -name index.html 2>/dev/null | wc -l)"
-          echo "guide pages   : $(find dist/guides -name index.html 2>/dev/null | wc -l)"
-          echo "sitemap urls  : $(grep -c '<loc>' dist/sitemap.xml || true)"
-          if [ -f dist/_prerender-report.json ]; then cat dist/_prerender-report.json; fi
-          if [ ! -f dist/og-cover.png ]; then echo "warning: og-cover.png missing"; fi
-          if [ ! -f dist/404.html ]; then echo "warning: 404.html missing"; fi
+          test -f index.html
+          if grep -q "src/main.tsx" index.html; then
+            echo "::error::index.html is a Vite shell, not a standalone page. Restore the single-file version."
+            exit 1
+          fi
+          grep -q "supabase" index.html || { echo "::error::Supabase client missing from index.html"; exit 1; }
+          echo "index.html is standalone — $(wc -l < index.html) lines"
+          test -f robots.txt || printf 'User-agent: *\nAllow: /\nDisallow: /dashboard\n\nSitemap: https://www.propertyhubug.com/sitemap.xml\n' > robots.txt
+          test -f 404.html || cp index.html 404.html
+          touch .nojekyll
 
       - uses: actions/configure-pages@v5
         with:
@@ -65,14 +43,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
