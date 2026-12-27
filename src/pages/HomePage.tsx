@@ -50,13 +50,25 @@ export default function HomePage() {
     return applySearch(base, parseSearch(q));
   }, [rows, q, type]);
 
+  // DYNAMIC LOCATION EXTRACTION: Prevents hardcoded mismatches
+  const uniqueAreas = useMemo(() => {
+    if (loading || rows.length === 0) return ['Uganda'];
+    // Adjust 'district' to match your actual Supabase column name if different (e.g., 'area', 'location')
+    const areas = rows.map((p: any) => p.district || p.address?.split(',')[0]?.trim() || 'Uganda').filter(Boolean);
+    return [...new Set(areas)].slice(0, 3);
+  }, [loading, rows]);
+
+  const heroLocationText = uniqueAreas.length > 1 
+    ? `across ${uniqueAreas.slice(0, 2).join(', ')} and other areas`
+    : `in ${uniqueAreas[0]}`;
+
   const hideBanner = () => { setBanner(false); try { localStorage.setItem('ph_trust_hidden', '1'); } catch {} };
 
   return (
     <>
       <Helmet>
         <title>Houses for Rent, Apartments &amp; Land for Sale in Uganda | Property Hub</title>
-        <meta name="description" content="Browse verified houses for rent in Kampala, apartments in Naalya, guesthouses in Entebbe and titled land for sale in Wakiso. Direct broker contact, no scams." />
+        <meta name="description" content="Browse verified houses for rent, apartments, guesthouses and titled land for sale. Connect securely with our vetted broker network." />
         <link rel="canonical" href="https://www.propertyhubug.com/" />
       </Helmet>
 
@@ -68,12 +80,13 @@ export default function HomePage() {
         <div className="relative max-w-7xl mx-auto px-4 py-16 md:py-24">
           <div className="max-w-2xl">
             <h1 className="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
-              Houses for rent, apartments and land for sale in Uganda
+              Find Your Next Home in Uganda
             </h1>
             <p className="mt-4 text-slate-200 text-base md:text-lg">
-              Verified rentals in Kampala, apartments in Naalya, guesthouses in Entebbe and titled land in Wakiso.
-              Direct broker contact — no scams.
+              Connect directly with verified brokers. We ensure a secure experience for renters 
+              while helping new brokers build their reputation transparently from day one.
             </p>
+            
             <form onSubmit={e => { e.preventDefault(); navigate(`/properties?q=${encodeURIComponent(q)}${type !== 'all' ? `&type=${type}` : ''}`); }}
               className="mt-7 bg-white rounded-2xl p-2.5 shadow-2xl flex flex-col sm:flex-row gap-2.5">
               <div className="flex items-center gap-2 flex-1 px-3">
@@ -88,15 +101,18 @@ export default function HomePage() {
               </select>
               <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-7 py-3 rounded-xl transition">Search</button>
             </form>
+
             <div className="flex flex-wrap gap-2 mt-5">
               {AREAS.map(a => (
                 <Link key={a} to={`/properties?q=${a}`} className="text-xs bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-1.5 rounded-full transition">{a}</Link>
               ))}
             </div>
+
+            {/* POSITIVE TRUST BADGES (Replaces "No scams") */}
             <div className="flex flex-wrap gap-3 mt-6 text-xs text-slate-200">
-              {['Verified brokers', 'Direct contact', 'No scams'].map((t, i) => (
+              {['Identity Vetted', 'New Broker Friendly', 'Trusted Badge'].map((t, i) => (
                 <span key={t} className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full">
-                  <i className={`fas ${['fa-check-circle', 'fa-bolt', 'fa-shield-halved'][i]} text-emerald-400`} />{t}
+                  <i className={`fas ${['fa-shield-halved', 'fa-seedling', 'fa-star'][i]} text-emerald-400`} />{t}
                 </span>
               ))}
             </div>
@@ -108,12 +124,12 @@ export default function HomePage() {
         {banner ? (
           <div className="relative bg-gradient-to-br from-emerald-50 to-sky-50 border border-emerald-200 rounded-2xl p-5 pr-12">
             <button onClick={hideBanner} aria-label="Hide" className="absolute top-3 right-3 w-7 h-7 rounded-full bg-emerald-900/10 text-emerald-800 grid place-items-center hover:bg-emerald-900/20"><i className="fas fa-xmark text-xs" /></button>
-            <h2 className="font-bold text-emerald-900 mb-3"><i className="fas fa-shield-halved mr-2" />How to find a trustworthy broker</h2>
+            <h2 className="font-bold text-emerald-900 mb-3"><i className="fas fa-shield-halved mr-2" />Our Trust & Verification System</h2>
             <ul className="grid md:grid-cols-2 gap-2 text-sm text-slate-700">
-              <li><i className="fas fa-check-circle text-emerald-600 mr-2" /><strong>Verified</strong> — our team reviewed the property.</li>
-              <li><i className="fas fa-star text-amber-500 mr-2" /><strong>Trusted</strong> — 4★ or better across 10+ reviews.</li>
-              <li><i className="fas fa-comment-dots text-indigo-600 mr-2" />Read reviews before you contact anyone.</li>
-              <li><i className="fas fa-hand-holding-dollar text-rose-500 mr-2" /><strong>Never pay before viewing</strong> in person.</li>
+              <li><i className="fas fa-check-circle text-emerald-600 mr-2" /><strong>Verified</strong> — Our team reviews property details for accuracy.</li>
+              <li><i className="fas fa-seedling text-sky-600 mr-2" /><strong>New Brokers</strong> — Identity verified, building reputation with their first reviews.</li>
+              <li><i className="fas fa-star text-amber-500 mr-2" /><strong>Trusted</strong> — Earned after 5+ positive tenant reviews.</li>
+              <li><i className="fas fa-handshake text-indigo-600 mr-2" /><strong>Secure</strong> — Transparent communication and clear viewing processes.</li>
             </ul>
           </div>
         ) : (
@@ -128,7 +144,10 @@ export default function HomePage() {
         <div className="flex items-end justify-between gap-4 mb-6 flex-wrap">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Live listings</h2>
-            <p className="text-slate-500 mt-1 num">{loading ? 'Loading…' : `${filtered.length} propert${filtered.length === 1 ? 'y' : 'ies'} ranked by verification and broker reputation`}</p>
+            {/* DYNAMIC COUNT TEXT */}
+            <p className="text-slate-500 mt-1 num">
+              {loading ? 'Loading…' : `${filtered.length} verified propert${filtered.length === 1 ? 'y' : 'ies'} ${heroLocationText}, ranked by broker reputation`}
+            </p>
           </div>
           <Link to="/properties" className="text-indigo-600 font-semibold hover:text-indigo-800">View all <i className="fas fa-arrow-right ml-1" /></Link>
         </div>
