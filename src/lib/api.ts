@@ -305,3 +305,28 @@ export async function submitReport(p: {
   const { error } = await supabase.from('reports').insert({ ...p, status: 'pending' });
   if (error) throw error;
 }
+// Add this to the very bottom of src/lib/api.ts
+
+export interface Guide {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  created_at?: string;
+}
+
+export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
+  try {
+    const { data, error } = await supabase
+      .from('guides')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
+    
+    if (error || !data) return null;
+    return data as Guide;
+  } catch (e) {
+    // Fails gracefully if the 'guides' table doesn't exist yet
+    return null;
+  }
+}
