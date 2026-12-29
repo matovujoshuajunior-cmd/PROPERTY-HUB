@@ -60,11 +60,10 @@ export function QuizModal({ open, onClose, property }: Props) {
         ? 0
         : calculateLeadCost(property.price_amount, leadType, property.property_type, pricing as any);
 
-      const hourAgo = new Date(Date.now() - 3600000).toISOString();
-      const { data: dup } = await supabase.from('lead_requests').select('id')
-        .eq('property_id', property.id).eq('visitor_email', form.email.trim())
-        .gte('created_at', hourAgo).limit(1);
-      if (dup && dup.length) {
+            const dupKey = `ph_lead_${property.id}`;
+      let lastRequest = 0;
+      try { lastRequest = Number(localStorage.getItem(dupKey) || 0); } catch {}
+      if (lastRequest && Date.now() - lastRequest < 3600000) {
         setError('You already requested this property in the last hour. The broker has your request — please wait for their response.');
         setBusy(false); return;
       }
@@ -83,6 +82,7 @@ export function QuizModal({ open, onClose, property }: Props) {
         expires_at: new Date(Date.now() + 86400000).toISOString()
       });
       if (insErr) throw insErr;
+            try { localStorage.setItem(dupKey, String(Date.now())); } catch {}
 
       // NOTE: no auto-pause. One enquiry must not hide a listing from everyone else.
 
