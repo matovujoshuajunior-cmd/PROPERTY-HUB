@@ -1,5 +1,11 @@
 import { supabase, FALLBACK_IMAGE } from './supabase';
 
+// ==========================================
+// FREE LEADS MODE SWITCH
+// Set to false when you get your DGateway API key
+// ==========================================
+export const FREE_LEADS_MODE = true;
+
 export interface Broker {
   id: string;
   business_name: string;
@@ -62,6 +68,14 @@ export interface Review {
   created_at: string;
 }
 
+export interface Guide {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  created_at?: string;
+}
+
 export const PRICING = {
   verification_fee: 0,
   lead_rate_unit: 150000,
@@ -83,6 +97,9 @@ export async function loadPricing() {
 }
 
 export function calculateLeadCost(price: number, leadType: string, propertyType: string, p = PRICING) {
+  // TEMPORARY: Force all leads to be free while waiting for DGateway
+  if (FREE_LEADS_MODE) return 0; 
+
   const v = Number(price) || 0;
   if (propertyType === 'guesthouse') return Math.round(v * p.guesthouse_lead_percent);
   const units = Math.max(1, Math.ceil(v / Math.max(1, p.lead_rate_unit)));
@@ -305,16 +322,10 @@ export async function submitReport(p: {
   const { error } = await supabase.from('reports').insert({ ...p, status: 'pending' });
   if (error) throw error;
 }
-// Add this to the very bottom of src/lib/api.ts
 
-export interface Guide {
-  id: string;
-  slug: string;
-  title: string;
-  content: string;
-  created_at?: string;
-}
-
+// ==========================================
+// NEW: Guide Fetching (Fixes missing export error)
+// ==========================================
 export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
   try {
     const { data, error } = await supabase
@@ -326,7 +337,28 @@ export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
     if (error || !data) return null;
     return data as Guide;
   } catch (e) {
-    // Fails gracefully if the 'guides' table doesn't exist yet
-    return null;
+    return null; // Fails gracefully if 'guides' table doesn't exist yet
   }
+}
+
+// ==========================================
+// NEW: Free Lead Unlocking (Bypasses wallet deduction)
+// ==========================================
+export async function unlockLead(leadId: string, brokerId: string) {
+  if (FREE_LEADS_MODE) {
+    const { error } = await supabase
+      .from('lead_requests')
+      .update({ 
+        status: 'approved', 
+        approved_at: new Date().toISOString(),
+        cost: 0 
+      })
+      .eq('id', leadId)
+      .eq('broker_id', brokerId);
+      
+    if (error) throw error;
+    return { success: true, message: "Lead unlocked (Free Mode)" };
+  }
+
+  throw new Error("Paid lead unlocking is currently disabled. Enable DGateway first.");
 }
