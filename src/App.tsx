@@ -7,6 +7,7 @@ import PropertyDetailsPage from './pages/PropertyDetailsPage';
 import BrokerProfilePage from './pages/BrokerProfilePage';
 import BrokerPortalPage from './pages/BrokerPortalPage';
 import BrokerDashboardPage from './pages/BrokerDashboardPage';
+import GuidesPage, { GuideDetailPage } from './pages/GuidesPage';
 
 function NotFound() {
   return (
@@ -25,11 +26,6 @@ function NotFound() {
   );
 }
 
-function GuidesRedirect() {
-  if (typeof window !== 'undefined') window.location.replace('/guides/');
-  return <div className="py-24 text-center text-slate-500">Opening the guides…</div>;
-}
-
 export default function App() {
   return (
     <Routes>
@@ -41,7 +37,8 @@ export default function App() {
         <Route path="/broker" element={<BrokerPortalPage />} />
         <Route path="/auth" element={<BrokerPortalPage />} />
         <Route path="/dashboard" element={<BrokerDashboardPage />} />
-        <Route path="/guides" element={<GuidesRedirect />} />
+        <Route path="/guides" element={<GuidesPage />} />
+        <Route path="/guides/:slug" element={<GuideDetailPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
