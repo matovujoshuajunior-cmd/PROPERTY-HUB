@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { supabase, sendEmail, sendSms, waLink, SITE_URL } from '../lib/supabase';
 import { formatPrice, type Lead } from '../lib/api';
 
+// Keep in sync with FREE_LEADS_MODE in src/lib/api.ts
+const FREE_LEADS = true;
+
 interface Props { leads: Lead[]; userId: string; wallet: number; onRefresh: () => void; onClose: () => void }
 
 export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props) {
@@ -12,46 +15,64 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
   const visible = leads.filter(l => l.status !== 'rejected');
 
   const unlock = async (l: Lead) => {
-    const cost = Number(l.cost || 0);
-    if (wallet < cost) { setError(`You need ${formatPrice(cost)} in your wallet to unlock this lead.`); return; }
-    if (!confirm('Unlock this lead? The property will remain paused for exclusive negotiation.')) return;
+    const cost = FREE_LEADS ? 0 : Number(l.cost || 0);
+
+    if (!FREE_LEADS && wallet < cost) {
+      setError(`You need ${formatPrice(cost)} in your wallet to unlock this lead.`);
+      return;
+    }
+    const msg = FREE_LEADS
+      ? 'Unlock this lead for free? You will see the visitor\'s full contact details.'
+      : `Unlock this lead for ${formatPrice(cost)}?`;
+    if (!confirm(msg)) return;
+
     setBusyId(l.id); setError(null);
     try {
-      const { error: wErr } = await supabase.rpc('deduct_wallet', {
-        p_user_id: userId, p_amount: cost, p_type: 'lead_unlock',
-        p_reference: l.id, p_description: 'Lead unlock'
-      });
-      if (wErr) throw new Error(wErr.message || 'Wallet deduction failed');
+      if (!FREE_LEADS) {
+        const { error: wErr } = await supabase.rpc('deduct_wallet', {
+          p_user_id: userId, p_amount: cost, p_type: 'lead_unlock',
+          p_reference: l.id, p_description: 'Lead unlock'
+        });
+        if (wErr) throw new Error(wErr.message || 'Wallet deduction failed');
+      }
 
       const { error: uErr } = await supabase.from('lead_requests').update({
-        status: 'approved', approved_at: new Date().toISOString(),
-        unlocked_at: new Date().toISOString(), follow_up_sent: false
-      }).eq('id', l.id);
+        status: 'approved',
+        approved_at: new Date().toISOString(),
+        unlocked_at: new Date().toISOString(),
+        follow_up_sent: false,
+        cost
+      }).eq('id', l.id).eq('broker_id', userId);
+
       if (uErr) {
-        await supabase.rpc('add_to_wallet', {
-          p_user_id: userId, p_amount: cost, p_type: 'refund',
-          p_reference: l.id, p_description: 'Refund — unlock failed'
-        });
+        if (!FREE_LEADS) {
+          await supabase.rpc('add_to_wallet', {
+            p_user_id: userId, p_amount: cost, p_type: 'refund',
+            p_reference: l.id, p_description: 'Refund — unlock failed'
+          });
+        }
         throw uErr;
       }
 
-      const { data: me } = await supabase.from('profiles').select('business_name,phone,email').eq('id', userId).maybeSingle();
+      const { data: me } = await supabase.from('profiles')
+        .select('business_name,phone,email').eq('id', userId).maybeSingle();
       const p = l.properties;
       const link = waLink(me?.phone);
+
       if (l.visitor_email) {
         await sendEmail(l.visitor_email, '🎉 Your request was approved',
           `Hello ${l.visitor_name},\n\nYour request for "${p?.title || 'the property'}" was APPROVED.\n\n` +
           `Broker: ${me?.business_name || 'Your broker'}\nPhone: ${me?.phone || '—'}\n` +
           (link ? `WhatsApp: ${link}\n` : '') +
           `\nNext steps:\n1. Message the broker now.\n2. Agree a viewing time.\n` +
-          `3. Never pay before you see the property in person.\n4. Only pay after a written agreement.\n\n` +
-          `We will check in with you in 3 days.\n\n— Property Hub\n${SITE_URL}`);
+          `3. View the property in person before any payment.\n4. Pay only after a written agreement.\n\n` +
+          `— Property Hub\n${SITE_URL}`);
       }
       if (l.visitor_whatsapp) {
         await sendSms(l.visitor_whatsapp, `Approved! Broker: ${me?.business_name || 'Broker'}. ${link ? 'Chat: ' + link : ''}`);
       }
-      setContact({ ...l, status: 'approved' });
-      alert(`✅ Lead unlocked!\n\n⚠️ The property remains AUTO-PAUSED to prevent duplicate inquiries while you negotiate.\nYou can manually click "Resume" on the property card if the deal falls through.\n\nVisitor: ${l.visitor_name}`);
+
+      setContact({ ...l, status: 'approved', cost });
       onRefresh();
     } catch (err: any) {
       setError(err?.message || 'Could not unlock this lead.');
@@ -59,24 +80,19 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
   };
 
   const reject = async (l: Lead) => {
-    if (!confirm('Reject this lead? The property will be auto-resumed for other visitors.')) return;
+    if (!confirm('Reject this lead? The visitor will be told you could not take their request.')) return;
     setBusyId(l.id); setError(null);
     try {
-      const { error: rErr } = await supabase.from('lead_requests').update({ status: 'rejected' }).eq('id', l.id);
+      const { error: rErr } = await supabase.from('lead_requests')
+        .update({ status: 'rejected' }).eq('id', l.id).eq('broker_id', userId);
       if (rErr) throw rErr;
-
-      // 🔓 AUTO-RESUME: Lead is dead, property becomes visible to the public again
-      if (l.property_id) {
-        await supabase.from('properties').update({ is_paused: false }).eq('id', l.property_id);
-      }
 
       if (l.visitor_email) {
         const area = (l.properties?.address || 'Kampala').split(',')[0].trim();
         await sendEmail(l.visitor_email, 'About your property request',
           `Hello ${l.visitor_name},\n\nThe broker could not take your request for "${l.properties?.title || 'the property'}".\n` +
-          `It may already be rented.\n\nSee similar options in ${area}:\n${SITE_URL}/properties?q=${encodeURIComponent(area)}\n\n— Property Hub`);
+          `It may already be taken.\n\nSee similar options in ${area}:\n${SITE_URL}/properties?q=${encodeURIComponent(area)}\n\n— Property Hub`);
       }
-      alert('✅ Lead rejected.\n\nThe property has been auto-resumed and is now visible to other visitors.');
       onRefresh();
     } catch (err: any) {
       setError(err?.message || 'Could not reject this lead.');
@@ -86,7 +102,8 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
   const remove = async (l: Lead) => {
     if (!confirm('Remove this lead from your list?')) return;
     setBusyId(l.id);
-    const { error: dErr } = await supabase.from('lead_requests').delete().eq('id', l.id);
+    const { error: dErr } = await supabase.from('lead_requests')
+      .delete().eq('id', l.id).eq('broker_id', userId);
     setBusyId(null);
     if (dErr) { setError(dErr.message); return; }
     onRefresh();
@@ -101,6 +118,12 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
           <button onClick={onClose} className="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Close panel"><i className="fas fa-xmark" /></button>
         </div>
       </div>
+
+      {FREE_LEADS && (
+        <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 text-sm">
+          <i className="fas fa-gift mr-2" /><strong>Launch offer:</strong> every lead is free to unlock right now — no wallet top-up needed.
+        </div>
+      )}
 
       {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-sm">{error}</div>}
 
@@ -162,7 +185,7 @@ export function LeadsPanel({ leads, userId, wallet, onRefresh, onClose }: Props)
                     <>
                       <button onClick={() => unlock(l)} disabled={busyId === l.id}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full disabled:opacity-60">
-                        <i className="fas fa-unlock mr-1" />Unlock · {formatPrice(l.cost)}
+                        <i className="fas fa-unlock mr-1" />{FREE_LEADS ? 'Unlock · Free' : `Unlock · ${formatPrice(l.cost)}`}
                       </button>
                       <button onClick={() => reject(l)} disabled={busyId === l.id}
                         className="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-full disabled:opacity-60">Reject</button>
