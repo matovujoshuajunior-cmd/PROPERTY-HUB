@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { supabase, sendEmail, sendSms, SITE_URL } from '../lib/supabase';
 import { calculateLeadCost, loadPricing, type Property } from '../lib/api';
+
+// Keep in sync with FREE_LEADS_MODE in src/lib/api.ts
+const FREE_LEADS = true;
 
 interface Props {
   open: boolean;
@@ -45,22 +48,24 @@ export function QuizModal({ open, onClose, property }: Props) {
     setError(null); setStep(2);
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     for (const q of QUESTIONS) {
       if (!answers[q.key]) { setError('Please answer every question so the broker can prioritise you.'); return; }
     }
     setBusy(true); setError(null);
     try {
-      const pricing = await loadPricing();
-      const cost = calculateLeadCost(property.price_amount, leadType, property.property_type, pricing as any);
+      const pricing = FREE_LEADS ? null : await loadPricing();
+      const cost = FREE_LEADS
+        ? 0
+        : calculateLeadCost(property.price_amount, leadType, property.property_type, pricing as any);
 
       const hourAgo = new Date(Date.now() - 3600000).toISOString();
       const { data: dup } = await supabase.from('lead_requests').select('id')
         .eq('property_id', property.id).eq('visitor_email', form.email.trim())
         .gte('created_at', hourAgo).limit(1);
       if (dup && dup.length) {
-        setError('You already requested this property in the last hour. The broker has been notified — please wait for their response.');
+        setError('You already requested this property in the last hour. The broker has your request — please wait for their response.');
         setBusy(false); return;
       }
 
@@ -79,8 +84,7 @@ export function QuizModal({ open, onClose, property }: Props) {
       });
       if (insErr) throw insErr;
 
-      // 🔒 AUTO-PAUSE: Prevent duplicate leads while the broker reviews this one
-      await supabase.from('properties').update({ is_paused: true }).eq('id', property.id);
+      // NOTE: no auto-pause. One enquiry must not hide a listing from everyone else.
 
       const { data: broker } = await supabase.from('profiles')
         .select('business_name,email,phone').eq('id', property.owner_id).maybeSingle();
@@ -95,19 +99,20 @@ export function QuizModal({ open, onClose, property }: Props) {
           `────────────────────────────\n` +
           `Property: ${property.title}\nArea: ${property.address}\n` +
           `Price: ${Number(property.price_amount).toLocaleString()} UGX\n` +
-          `Score: ${total}/12\nUnlock fee: ${cost.toLocaleString()} UGX\n` +
+          `Score: ${total}/12\n` +
+          `Unlock fee: ${FREE_LEADS ? 'FREE (launch offer)' : cost.toLocaleString() + ' UGX'}\n` +
           `Visitor: ${form.name.split(' ')[0]} ***\n\n` +
           `WHY THEY SCORED ${leadType.toUpperCase()}\n` +
           `  • Timeline: ${label(answers.q1, ['6+ months', '1–6 months', 'ASAP'])}\n` +
           `  • Budget: ${label(answers.q2, ['Below asking', 'Matches asking'])}\n` +
           `  • Viewing: ${label(answers.q3, ['Not ready', 'Wants info', 'Ready in 7 days'])}\n` +
           `  • Intent: ${label(answers.q4, ['Browsing', 'Comparing', 'Top choice'])}\n\n` +
-          `Contact details stay hidden until you unlock. First broker to unlock wins.\n` +
-          `This lead expires in 24 hours.\n\nUnlock now: ${SITE_URL}/dashboard\n\n— Property Hub`
+          `Contact details are revealed when you unlock. This lead expires in 24 hours.\n\n` +
+          `Open your dashboard: ${SITE_URL}/dashboard\n\n— Property Hub`
         );
       }
       if (broker?.phone) {
-        await sendSms(broker.phone, `New ${leadType.toUpperCase()} lead for "${String(property.title).slice(0, 28)}". Approve: ${SITE_URL}/dashboard`);
+        await sendSms(broker.phone, `New ${leadType.toUpperCase()} lead for "${String(property.title).slice(0, 28)}". Open: ${SITE_URL}/dashboard`);
       }
       setDone(true);
     } catch (err: any) {
@@ -130,16 +135,14 @@ export function QuizModal({ open, onClose, property }: Props) {
         {done ? (
           <div className="p-8 text-center">
             <div className="text-5xl mb-4">🎉</div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">The broker has been notified</h3>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">Your request has been sent</h3>
             <p className="text-slate-600 text-sm mb-6">
-              Your interest in <strong>{property.title}</strong> was sent by email and SMS.
+              The broker for <strong>{property.title}</strong> has received your request in their dashboard.
               <br /><br />
-              ⚠️ The property is now <strong>temporarily paused</strong> to prevent duplicate inquiries while the broker reviews your request.
-              <br /><br />
-              Once the broker approves, you will receive their WhatsApp number.
+              Once they approve it, you will get their WhatsApp number so you can arrange a viewing.
             </p>
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-left text-sm text-emerald-900 mb-6">
-              <strong>Stay safe:</strong> never pay anything before you view the property in person.
+              <strong>View first, pay later:</strong> arrange an in-person viewing, then agree terms in writing before any payment.
             </div>
             <button onClick={close} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition">Done</button>
           </div>
