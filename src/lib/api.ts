@@ -1,9 +1,5 @@
 import { supabase, FALLBACK_IMAGE } from './supabase';
 
-// ==========================================
-// FREE LEADS MODE SWITCH
-// Set to false when you get your DGateway API key
-// ==========================================
 export const FREE_LEADS_MODE = true;
 
 export interface Broker {
@@ -97,9 +93,7 @@ export async function loadPricing() {
 }
 
 export function calculateLeadCost(price: number, leadType: string, propertyType: string, p = PRICING) {
-  // TEMPORARY: Force all leads to be free while waiting for DGateway
   if (FREE_LEADS_MODE) return 0; 
-
   const v = Number(price) || 0;
   if (propertyType === 'guesthouse') return Math.round(v * p.guesthouse_lead_percent);
   const units = Math.max(1, Math.ceil(v / Math.max(1, p.lead_rate_unit)));
@@ -323,9 +317,6 @@ export async function submitReport(p: {
   if (error) throw error;
 }
 
-// ==========================================
-// NEW: Guide Fetching (Fixes missing export error)
-// ==========================================
 export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
   try {
     const { data, error } = await supabase
@@ -333,17 +324,13 @@ export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
       .select('*')
       .eq('slug', slug)
       .maybeSingle();
-    
     if (error || !data) return null;
     return data as Guide;
   } catch (e) {
-    return null; // Fails gracefully if 'guides' table doesn't exist yet
+    return null;
   }
 }
 
-// ==========================================
-// NEW: Free Lead Unlocking (Bypasses wallet deduction)
-// ==========================================
 export async function unlockLead(leadId: string, brokerId: string) {
   if (FREE_LEADS_MODE) {
     const { error } = await supabase
@@ -355,10 +342,8 @@ export async function unlockLead(leadId: string, brokerId: string) {
       })
       .eq('id', leadId)
       .eq('broker_id', brokerId);
-      
     if (error) throw error;
     return { success: true, message: "Lead unlocked (Free Mode)" };
   }
-
-  throw new Error("Paid lead unlocking is currently disabled. Enable DGateway first.");
+  throw new Error("Paid lead unlocking is currently disabled.");
 }
