@@ -28,13 +28,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          # Note: 'cache: npm' is intentionally omitted to prevent lockfile requirement errors
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build Vite app
+      - name: Build
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://ubkgovgoifgpazkapaxi.supabase.co
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
