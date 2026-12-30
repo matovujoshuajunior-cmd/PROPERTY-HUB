@@ -1,6 +1,7 @@
 import { supabase, FALLBACK_IMAGE } from './supabase';
 
 export const FREE_LEADS_MODE = true;
+export const DESCRIPTION_MIN_LENGTH = 40;
 
 export interface Broker {
   id: string;
@@ -93,7 +94,7 @@ export async function loadPricing() {
 }
 
 export function calculateLeadCost(price: number, leadType: string, propertyType: string, p = PRICING) {
-  if (FREE_LEADS_MODE) return 0; 
+  if (FREE_LEADS_MODE) return 0;
   const v = Number(price) || 0;
   if (propertyType === 'guesthouse') return Math.round(v * p.guesthouse_lead_percent);
   const units = Math.max(1, Math.ceil(v / Math.max(1, p.lead_rate_unit)));
@@ -277,9 +278,17 @@ export async function updateProfile(userId: string, patch: { business_name?: str
 export async function submitProperty(p: {
   title: string; price_amount: number; property_type: string;
   address: string; media_urls: string[]; owner_id: string;
+  description?: string;
 }) {
+  const description = (p.description || '').trim();
+  if (description.length < DESCRIPTION_MIN_LENGTH) {
+    throw new Error(
+      `Please write at least ${DESCRIPTION_MIN_LENGTH} characters describing the property ` +
+      `(currently ${description.length}). Mention the rooms, water, power and security.`
+    );
+  }
   const { data, error } = await supabase.from('properties').insert({
-    ...p, verification_status: 'pending', is_paused: false
+    ...p, description, verification_status: 'pending', is_paused: false
   }).select().single();
   if (error) throw error;
   await supabase.from('property_verification_requests').insert({
@@ -320,30 +329,86 @@ export async function submitReport(p: {
 export async function fetchGuideBySlug(slug: string): Promise<Guide | null> {
   try {
     const { data, error } = await supabase
-      .from('guides')
-      .select('*')
-      .eq('slug', slug)
-      .maybeSingle();
+      .from('guides').select('*').eq('slug', slug).maybeSingle();
     if (error || !data) return null;
     return data as Guide;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 
+function describeError(error: any, fallback: string) {
+  const code = error?.code ? `[${error.code}] ` : '';
+  const hint = error?.hint ? ` — ${error.hint}` : '';
+  return `${code}${error?.message || fallback}${hint}`;
+}
+
+export async function approveProperty(propertyId: string) {
+  const { data, error } = await supabase
+    .from('properties')
+    .update({ verification_status: 'approved' })
+    .eq('id', propertyId)
+    .select('id, verification_status');
+
+  if (error) {
+    console.error('approveProperty failed:', error);
+    if (error.code === '23514') {
+      throw new Error(
+        'This listing breaks a database rule (usually a description that is too short). ' +
+        'Ask the broker to expand the description, then approve again. ' +
+        describeError(error, '')
+      );
+    }
+    throw new Error(describeError(error, 'Verification failed.'));
+  }
+
+  if (!data || data.length === 0) {
+    throw new Error('Nothing was updated. Check that you are signed in as an admin and the listing still exists.');
+  }
+
+  const { error: reqErr } = await supabase
+    .from('property_verification_requests')
+    .update({ status: 'approved' })
+    .eq('property_id', propertyId);
+  if (reqErr) console.warn('Verification request not updated:', reqErr.message);
+
+  return data[0];
+}
+
+export async function rejectProperty(propertyId: string, reason?: string) {
+  const { data, error } = await supabase
+    .from('properties')
+    .update({ verification_status: 'rejected' })
+    .eq('id', propertyId)
+    .select('id, verification_status');
+  if (error) throw new Error(describeError(error, 'Could not reject this listing.'));
+  if (!data || data.length === 0) throw new Error('Nothing was updated. Check your admin session.');
+
+  const { error: reqErr } = await supabase
+    .from('property_verification_requests')
+    .update({ status: 'rejected' })
+    .eq('property_id', propertyId);
+  if (reqErr) console.warn('Verification request not updated:', reqErr.message);
+  if (reason) console.info('Rejection reason:', reason);
+  return data[0];
+}
+
 export async function unlockLead(leadId: string, brokerId: string) {
   if (FREE_LEADS_MODE) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('lead_requests')
-      .update({ 
-        status: 'approved', 
+      .update({
+        status: 'approved',
         approved_at: new Date().toISOString(),
-        cost: 0 
+        unlocked_at: new Date().toISOString(),
+        cost: 0
       })
       .eq('id', leadId)
-      .eq('broker_id', brokerId);
-    if (error) throw error;
-    return { success: true, message: "Lead unlocked (Free Mode)" };
+      .eq('broker_id', brokerId)
+      .select('id, status');
+    if (error) throw new Error(describeError(error, 'Could not unlock this lead.'));
+    if (!data || data.length === 0) throw new Error('Nothing was updated. Check that you are signed in as the lead owner.');
+    return { success: true, message: 'Lead unlocked (Free Mode)' };
   }
-  throw new Error("Paid lead unlocking is currently disabled.");
+  throw new Error('Paid lead unlocking is disabled until the payment gateway is configured.');
 }
